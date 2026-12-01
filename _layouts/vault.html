@@ -456,6 +456,130 @@ layout: default
     color: #737373;
     font-size: 0.92rem;
   }
+  .vault-dump-back-btn {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #0a0a0a;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .vault-dump-back-btn:hover {
+    background: #0a0a0a;
+    border-color: #0a0a0a;
+    color: #ffffff;
+  }
+  .vault-picker-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background: #fafafa;
+  }
+  .vault-picker-count {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #0a0a0a;
+  }
+  .vault-picker-view-btns {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .vault-picker-view-btn {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #525252;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .vault-picker-view-btn:hover {
+    border-color: #0a0a0a;
+    color: #0a0a0a;
+  }
+  .vault-picker-view-btn.active {
+    background: #0a0a0a;
+    border-color: #0a0a0a;
+    color: #ffffff;
+  }
+  .vault-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 0.45rem;
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+  .vault-picker-tile {
+    padding: 0.6rem 0.35rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #171717;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .vault-picker-tile:hover {
+    border-color: #0a0a0a;
+    background: #0a0a0a;
+    color: #ffffff;
+  }
+  .vault-picker-tile.is-visited {
+    border-color: #737373;
+    background: #f5f5f5;
+  }
+  .vault-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+  .vault-picker-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #171717;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .vault-picker-row:hover {
+    border-color: #0a0a0a;
+    background: #fafafa;
+  }
+  .vault-picker-row.is-visited {
+    border-left: 3px solid #0a0a0a;
+  }
+  .vault-picker-row-action {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #737373;
+    white-space: nowrap;
+  }
   .vault-dump-pill {
     min-width: 30px;
     height: 30px;
@@ -667,10 +791,12 @@ layout: default
   let masterKeyB64 = null;
   let masterCryptoKey = null;
   let activeTab = 'memo';
+  let pickerLayout = 'grid';
   let selectedPostId = null;
   let timerInterval = null;
   const selectedByTab = {};
   const modeByPost = {};
+  const dumpStageByPost = {};
   const questionIndexByPost = {};
   const selectedChoiceByKey = {};
   const questionCache = {};
@@ -822,6 +948,7 @@ layout: default
     masterKeyB64 = null;
     masterCryptoKey = null;
     activeTab = 'memo';
+    pickerLayout = 'grid';
     selectedPostId = null;
     Object.keys(questionCache).forEach(function (key) {
       delete questionCache[key];
@@ -831,6 +958,9 @@ layout: default
     });
     Object.keys(modeByPost).forEach(function (key) {
       delete modeByPost[key];
+    });
+    Object.keys(dumpStageByPost).forEach(function (key) {
+      delete dumpStageByPost[key];
     });
     Object.keys(questionIndexByPost).forEach(function (key) {
       delete questionIndexByPost[key];
@@ -919,9 +1049,94 @@ layout: default
     return post.questionCount || 0;
   }
 
+  function renderDumpPicker(post, container, total) {
+    const bar = document.createElement('div');
+    bar.className = 'vault-picker-bar';
+
+    const countEl = document.createElement('div');
+    countEl.className = 'vault-picker-count';
+    countEl.textContent = '총 ' + total + '문제 · 풀고 싶은 문제를 선택하세요';
+    bar.appendChild(countEl);
+
+    const viewBtns = document.createElement('div');
+    viewBtns.className = 'vault-picker-view-btns';
+
+    const gridBtn = document.createElement('button');
+    gridBtn.type = 'button';
+    gridBtn.className = 'vault-picker-view-btn' + (pickerLayout === 'grid' ? ' active' : '');
+    gridBtn.textContent = '바둑형';
+    gridBtn.addEventListener('click', function () {
+      if (pickerLayout === 'grid') return;
+      pickerLayout = 'grid';
+      renderMain(post);
+    });
+
+    const listBtn = document.createElement('button');
+    listBtn.type = 'button';
+    listBtn.className = 'vault-picker-view-btn' + (pickerLayout === 'list' ? ' active' : '');
+    listBtn.textContent = '목록형';
+    listBtn.addEventListener('click', function () {
+      if (pickerLayout === 'list') return;
+      pickerLayout = 'list';
+      renderMain(post);
+    });
+
+    viewBtns.appendChild(gridBtn);
+    viewBtns.appendChild(listBtn);
+    bar.appendChild(viewBtns);
+    container.appendChild(bar);
+
+    const wrap = document.createElement('div');
+    wrap.className = pickerLayout === 'grid' ? 'vault-picker-grid' : 'vault-picker-list';
+
+    for (let i = 0; i < total; i++) {
+      const qKey = post.id + ':' + i;
+      const inlineQ = Array.isArray(post.questions) ? post.questions[i] : questionCache[qKey];
+      const visited = selectedChoiceByKey[qKey] !== undefined || !!questionCache[qKey];
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+
+      if (pickerLayout === 'grid') {
+        btn.className = 'vault-picker-tile' + (visited ? ' is-visited' : '');
+        btn.textContent = 'Q' + (i + 1);
+      } else {
+        btn.className = 'vault-picker-row' + (visited ? ' is-visited' : '');
+        const label = document.createElement('span');
+        label.textContent = inlineQ && inlineQ.title ? inlineQ.title : ('Q' + (i + 1));
+        const action = document.createElement('span');
+        action.className = 'vault-picker-row-action';
+        action.textContent = visited ? '다시 풀기 →' : '풀기 →';
+        btn.appendChild(label);
+        btn.appendChild(action);
+      }
+
+      btn.addEventListener('click', function () {
+        questionIndexByPost[post.id] = i;
+        dumpStageByPost[post.id] = 'question';
+        isAnswerRevealed = false;
+        renderMain(post);
+      });
+      wrap.appendChild(btn);
+    }
+
+    container.appendChild(wrap);
+  }
+
   function renderDumpNav(post, container, idx, total) {
     const nav = document.createElement('div');
     nav.className = 'vault-dump-nav';
+
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'vault-dump-back-btn';
+    backBtn.textContent = '← 문제 목록';
+    backBtn.addEventListener('click', function () {
+      dumpStageByPost[post.id] = 'picker';
+      isAnswerRevealed = false;
+      renderMain(post);
+    });
+    nav.appendChild(backBtn);
 
     const counter = document.createElement('div');
     counter.className = 'vault-dump-counter';
@@ -999,6 +1214,12 @@ layout: default
 
   function renderDumpViewer(post, container) {
     const total = getTotalQuestions(post);
+    const stage = dumpStageByPost[post.id] || 'picker';
+    if (stage === 'picker') {
+      renderDumpPicker(post, container, total);
+      return;
+    }
+
     let idx = questionIndexByPost[post.id] || 0;
     if (idx < 0 || idx >= total) idx = 0;
     questionIndexByPost[post.id] = idx;
