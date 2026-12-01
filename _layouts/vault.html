@@ -415,7 +415,46 @@ layout: default
   .vault-dump-pills {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.35rem;
+  }
+  .vault-dump-ellipsis {
+    padding: 0 0.25rem;
+    color: #737373;
+    font-size: 0.85rem;
+  }
+  .vault-dump-jump {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .vault-dump-jump input {
+    width: 70px;
+    height: 30px;
+    padding: 0 0.45rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #0a0a0a;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .vault-dump-jump button {
+    height: 30px;
+    padding: 0 0.65rem;
+    border: 1px solid #0a0a0a;
+    border-radius: 6px;
+    background: #0a0a0a;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vault-dump-loading {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: #737373;
+    font-size: 0.92rem;
   }
   .vault-dump-pill {
     min-width: 30px;
@@ -607,6 +646,7 @@ layout: default
 (function () {
   const SESSION_KEY = 'vault_session_v1';
   const SESSION_TTL_MS = 30 * 60 * 1000;
+  const BASE_URL = '{{ site.baseurl }}';
 
   const lockBox = document.getElementById('vault-lock');
   const lockCard = lockBox.querySelector('.vault-card-lock');
@@ -624,6 +664,8 @@ layout: default
   const payloadSig = payloadB64.slice(0, 32);
 
   let rootPosts = [];
+  let masterKeyB64 = null;
+  let masterCryptoKey = null;
   let activeTab = 'memo';
   let selectedPostId = null;
   let timerInterval = null;
@@ -631,6 +673,7 @@ layout: default
   const modeByPost = {};
   const questionIndexByPost = {};
   const selectedChoiceByKey = {};
+  const questionCache = {};
   let isAnswerRevealed = false;
 
   function isCertItem(node) {
@@ -693,12 +736,56 @@ layout: default
     return JSON.parse(new TextDecoder().decode(decrypted));
   }
 
-  function saveSession(posts) {
+  async function importMasterKey(b64) {
+    if (!b64) return null;
+    return window.crypto.subtle.importKey(
+      'raw',
+      b64ToBytes(b64),
+      { name: 'AES-GCM' },
+      false,
+      ['decrypt']
+    );
+  }
+
+  async function decryptQuestionPayload(payloadB64) {
+    if (!masterCryptoKey) {
+      if (masterKeyB64) {
+        masterCryptoKey = await importMasterKey(masterKeyB64);
+      } else {
+        throw new Error('Master key missing');
+      }
+    }
+    const raw = b64ToBytes(payloadB64);
+    const iv = raw.slice(0, 12);
+    const dataWithTag = raw.slice(12);
+    const decrypted = await window.crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: iv },
+      masterCryptoKey,
+      dataWithTag
+    );
+    return JSON.parse(new TextDecoder().decode(decrypted));
+  }
+
+  async function loadQuestion(post, idx) {
+    const qKey = post.id + ':' + idx;
+    if (questionCache[qKey]) return questionCache[qKey];
+    const numStr = String(idx + 1).padStart(4, '0');
+    const url = BASE_URL + post.questionPathPrefix + numStr + '.json';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const qObj = await decryptQuestionPayload(json.payload);
+    questionCache[qKey] = qObj;
+    return qObj;
+  }
+
+  function saveSession(posts, mKeyB64) {
     try {
       const data = {
         sig: payloadSig,
         expiresAt: Date.now() + SESSION_TTL_MS,
-        posts: posts
+        posts: posts,
+        masterKey: mKeyB64 || null
       };
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
     } catch (e) {}
@@ -732,8 +819,13 @@ layout: default
       timerInterval = null;
     }
     rootPosts = [];
+    masterKeyB64 = null;
+    masterCryptoKey = null;
     activeTab = 'memo';
     selectedPostId = null;
+    Object.keys(questionCache).forEach(function (key) {
+      delete questionCache[key];
+    });
     Object.keys(selectedByTab).forEach(function (key) {
       delete selectedByTab[key];
     });
@@ -822,15 +914,12 @@ layout: default
     breadcrumbEl.appendChild(cur);
   }
 
-  function renderDumpViewer(post, container) {
-    const questions = post.questions;
-    const total = questions.length;
-    let idx = questionIndexByPost[post.id] || 0;
-    if (idx < 0 || idx >= total) idx = 0;
-    questionIndexByPost[post.id] = idx;
-    const q = questions[idx];
-    const qKey = post.id + ':' + idx;
+  function getTotalQuestions(post) {
+    if (Array.isArray(post.questions)) return post.questions.length;
+    return post.questionCount || 0;
+  }
 
+  function renderDumpNav(post, container, idx, total) {
     const nav = document.createElement('div');
     nav.className = 'vault-dump-nav';
 
@@ -841,7 +930,30 @@ layout: default
 
     const pills = document.createElement('div');
     pills.className = 'vault-dump-pills';
-    questions.forEach(function (_, i) {
+
+    const indices = [];
+    if (total <= 15) {
+      for (let i = 0; i < total; i++) indices.push(i);
+    } else {
+      const set = new Set([0, total - 1]);
+      for (let i = Math.max(0, idx - 2); i <= Math.min(total - 1, idx + 2); i++) {
+        set.add(i);
+      }
+      const sorted = Array.from(set).sort(function (a, b) { return a - b; });
+      sorted.forEach(function (val, pos) {
+        if (pos > 0 && val - sorted[pos - 1] > 1) indices.push(-1);
+        indices.push(val);
+      });
+    }
+
+    indices.forEach(function (i) {
+      if (i === -1) {
+        const ell = document.createElement('span');
+        ell.className = 'vault-dump-ellipsis';
+        ell.textContent = '…';
+        pills.appendChild(ell);
+        return;
+      }
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = 'vault-dump-pill' + (i === idx ? ' active' : '');
@@ -855,7 +967,62 @@ layout: default
       pills.appendChild(pill);
     });
     nav.appendChild(pills);
+
+    if (total > 15) {
+      const jumpWrap = document.createElement('form');
+      jumpWrap.className = 'vault-dump-jump';
+      const jumpInput = document.createElement('input');
+      jumpInput.type = 'number';
+      jumpInput.min = '1';
+      jumpInput.max = String(total);
+      jumpInput.value = String(idx + 1);
+      jumpInput.setAttribute('aria-label', '문제 번호 이동');
+      const jumpBtn = document.createElement('button');
+      jumpBtn.type = 'submit';
+      jumpBtn.textContent = '이동';
+      jumpWrap.appendChild(jumpInput);
+      jumpWrap.appendChild(jumpBtn);
+      jumpWrap.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const target = parseInt(jumpInput.value, 10);
+        if (!isNaN(target) && target >= 1 && target <= total) {
+          questionIndexByPost[post.id] = target - 1;
+          isAnswerRevealed = false;
+          renderMain(post);
+        }
+      });
+      nav.appendChild(jumpWrap);
+    }
+
     container.appendChild(nav);
+  }
+
+  function renderDumpViewer(post, container) {
+    const total = getTotalQuestions(post);
+    let idx = questionIndexByPost[post.id] || 0;
+    if (idx < 0 || idx >= total) idx = 0;
+    questionIndexByPost[post.id] = idx;
+    const qKey = post.id + ':' + idx;
+
+    renderDumpNav(post, container, idx, total);
+
+    const q = Array.isArray(post.questions) ? post.questions[idx] : questionCache[qKey];
+    if (!q) {
+      const loading = document.createElement('div');
+      loading.className = 'vault-dump-loading';
+      loading.textContent = '문제를 불러와 복호화하는 중...';
+      container.appendChild(loading);
+      loadQuestion(post, idx)
+        .then(function () {
+          if (selectedPostId === post.id && (questionIndexByPost[post.id] || 0) === idx) {
+            renderMain(post);
+          }
+        })
+        .catch(function (err) {
+          loading.textContent = '문제를 불러오지 못했습니다: ' + (err && err.message ? err.message : '오류');
+        });
+      return;
+    }
 
     const qTitle = document.createElement('h3');
     qTitle.className = 'vault-dump-question-title';
@@ -1029,7 +1196,8 @@ layout: default
     const body = document.createElement('div');
     body.className = 'vault-card-body';
 
-    const hasQuestions = Array.isArray(post.questions) && post.questions.length > 0;
+    const qCount = getTotalQuestions(post);
+    const hasQuestions = qCount > 0;
     const hasCore = !!post.coreContent;
     const currentMode = modeByPost[post.id] || (hasQuestions ? 'dump' : 'core');
 
@@ -1040,7 +1208,7 @@ layout: default
       const dumpBtn = document.createElement('button');
       dumpBtn.type = 'button';
       dumpBtn.className = 'vault-mode-btn' + (currentMode === 'dump' ? ' active' : '');
-      dumpBtn.textContent = '덤프 문제 (' + post.questions.length + ')';
+      dumpBtn.textContent = '덤프 문제 (' + qCount + ')';
       dumpBtn.addEventListener('click', function () {
         if (currentMode === 'dump') return;
         modeByPost[post.id] = 'dump';
@@ -1099,8 +1267,16 @@ layout: default
     renderMain(currentItem);
   }
 
-  function openVault(posts, expiresAt) {
-    rootPosts = posts;
+  async function openVault(payload, expiresAt) {
+    if (Array.isArray(payload)) {
+      rootPosts = payload;
+      masterKeyB64 = null;
+      masterCryptoKey = null;
+    } else {
+      rootPosts = payload.posts || [];
+      masterKeyB64 = payload.masterKey || null;
+      masterCryptoKey = await importMasterKey(masterKeyB64);
+    }
     if (getTabPosts('memo').length === 0 && getTabPosts('cert').length > 0) {
       activeTab = 'cert';
     } else {
@@ -1134,9 +1310,11 @@ layout: default
     errorEl.hidden = true;
     lockCard.classList.remove('shake');
     try {
-      const posts = await decryptPayload(pwInput.value);
-      saveSession(posts);
-      openVault(posts, Date.now() + SESSION_TTL_MS);
+      const payload = await decryptPayload(pwInput.value);
+      const posts = Array.isArray(payload) ? payload : (payload.posts || []);
+      const mKey = Array.isArray(payload) ? null : (payload.masterKey || null);
+      saveSession(posts, mKey);
+      await openVault(payload, Date.now() + SESSION_TTL_MS);
     } catch (err) {
       errorEl.hidden = false;
       void lockCard.offsetWidth;
@@ -1152,7 +1330,7 @@ layout: default
 
   const existing = loadSession();
   if (existing) {
-    openVault(existing.posts, existing.expiresAt);
+    openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
   }
 })();
 </script>
