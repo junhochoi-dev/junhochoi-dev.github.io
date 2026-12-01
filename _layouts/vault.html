@@ -51,13 +51,8 @@ layout: default
       <button type="button" id="vault-relock" class="vault-relock-btn">다시 잠그기</button>
     </div>
   </div>
-  <div class="vault-layout">
-    <aside class="vault-sidebar">
-      <div class="vault-sidebar-title">Posts Tree</div>
-      <div id="vault-tree" class="vault-tree"></div>
-    </aside>
-    <main id="vault-main" class="vault-main"></main>
-  </div>
+  <div id="vault-item-bar" class="vault-item-bar"></div>
+  <main id="vault-main" class="vault-main"></main>
 </div>
 
 <script id="vault-payload" type="text/plain">{{ page.encrypted_payload }}</script>
@@ -258,78 +253,59 @@ layout: default
     background: #f5f5f5;
     border-color: #0a0a0a;
   }
-  .vault-layout {
-    display: grid;
-    grid-template-columns: 330px 1fr;
-    gap: 1.5rem;
-    align-items: start;
-  }
-  .vault-sidebar {
-    padding: 1.1rem;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    background: #fafafa;
-  }
-  .vault-sidebar-title {
-    margin: 0 0 0.75rem 0;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid #e5e5e5;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #737373;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  .vault-tree-row {
+  .vault-item-bar {
     display: flex;
-    align-items: center;
-    gap: 0.2rem;
-    margin-bottom: 0.2rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
   }
-  .vault-toggle-btn {
-    width: 22px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    border-radius: 5px;
-    background: transparent;
-    color: #525252;
-    font-size: 0.75rem;
+  .vault-item-bar[hidden] {
+    display: none !important;
+  }
+  .vault-item-pill {
+    padding: 0.5rem 0.95rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #404040;
+    font-size: 0.88rem;
+    font-weight: 600;
     cursor: pointer;
-    flex-shrink: 0;
+    transition: all 0.15s ease;
   }
-  .vault-toggle-btn:hover {
-    background: #e5e5e5;
+  .vault-item-pill:hover {
+    border-color: #0a0a0a;
     color: #0a0a0a;
   }
-  .vault-toggle-spacer {
-    width: 22px;
-    flex-shrink: 0;
-  }
-  .vault-tree-post {
-    flex: 1;
-    padding: 0.42rem 0.55rem;
-    border: none;
-    border-radius: 7px;
-    background: transparent;
-    color: #262626;
-    font-size: 0.88rem;
-    line-height: 1.4;
-    text-align: left;
-    cursor: pointer;
-  }
-  .vault-tree-post:hover {
-    background: #efefef;
-  }
-  .vault-tree-post.active {
+  .vault-item-pill.active {
     background: #0a0a0a;
+    border-color: #0a0a0a;
     color: #ffffff;
-    font-weight: 600;
   }
-  .vault-tree-children {
-    margin-left: 0.7rem;
-    padding-left: 0.65rem;
-    border-left: 1px solid #e5e5e5;
+  .vault-mode-tabs {
+    display: flex;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+  }
+  .vault-mode-btn {
+    padding: 0.42rem 0.9rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #525252;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .vault-mode-btn:hover {
+    border-color: #0a0a0a;
+    color: #0a0a0a;
+  }
+  .vault-mode-btn.active {
+    background: #0a0a0a;
+    border-color: #0a0a0a;
+    color: #ffffff;
   }
   .vault-main {
     min-width: 0;
@@ -640,7 +616,7 @@ layout: default
   const errorEl = document.getElementById('vault-error');
   const breadcrumbEl = document.getElementById('vault-breadcrumb');
   const timerEl = document.getElementById('vault-session-timer');
-  const treeEl = document.getElementById('vault-tree');
+  const itemBarEl = document.getElementById('vault-item-bar');
   const mainEl = document.getElementById('vault-main');
   const relockBtn = document.getElementById('vault-relock');
   const tabButtons = document.querySelectorAll('#vault-main-tabs .log-main-tab');
@@ -651,23 +627,25 @@ layout: default
   let activeTab = 'memo';
   let selectedPostId = null;
   let timerInterval = null;
-  const expandedMap = {};
   const selectedByTab = {};
+  const modeByPost = {};
   const questionIndexByPost = {};
   const selectedChoiceByKey = {};
   let isAnswerRevealed = false;
 
-  function isCertRoot(node) {
+  function isCertItem(node) {
+    if (node.category === 'cert') return true;
+    if (node.category === 'memo') return false;
     const key = ((node.id || '') + ' ' + (node.title || '')).toLowerCase();
-    return /cert|dump|자격증/.test(key);
+    return /cert|dump|자격증|aws|cka|prometheus|gcp/.test(key);
   }
 
   function getTabPosts(tab) {
     if (tab === 'cert') {
-      return rootPosts.filter(isCertRoot);
+      return rootPosts.filter(isCertItem);
     }
     return rootPosts.filter(function (node) {
-      return !isCertRoot(node);
+      return !isCertItem(node);
     });
   }
 
@@ -759,6 +737,9 @@ layout: default
     Object.keys(selectedByTab).forEach(function (key) {
       delete selectedByTab[key];
     });
+    Object.keys(modeByPost).forEach(function (key) {
+      delete modeByPost[key];
+    });
     Object.keys(questionIndexByPost).forEach(function (key) {
       delete questionIndexByPost[key];
     });
@@ -768,7 +749,7 @@ layout: default
     isAnswerRevealed = false;
     updateTabButtons();
     breadcrumbEl.innerHTML = '';
-    treeEl.innerHTML = '';
+    itemBarEl.innerHTML = '';
     mainEl.innerHTML = '';
     timerEl.textContent = '';
     unlockedBox.hidden = true;
@@ -792,110 +773,53 @@ layout: default
     timerInterval = setInterval(update, 1000);
   }
 
-  function initExpanded(nodes) {
-    nodes.forEach(function (node) {
-      if (Array.isArray(node.children) && node.children.length > 0) {
-        if (expandedMap[node.id] === undefined) {
-          expandedMap[node.id] = true;
-        }
-        initExpanded(node.children);
-      }
-    });
-  }
-
-  function findTrail(nodes, targetId, trail) {
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i];
-      const nextTrail = trail.concat([node]);
-      if (node.id === targetId) return nextTrail;
-      if (Array.isArray(node.children) && node.children.length > 0) {
-        const found = findTrail(node.children, targetId, nextTrail);
-        if (found) return found;
-      }
+  function renderItemBar(items) {
+    itemBarEl.innerHTML = '';
+    if (!items || items.length === 0) {
+      itemBarEl.hidden = true;
+      return;
     }
-    return null;
-  }
-
-  function renderTreeNodes(nodes, container) {
-    nodes.forEach(function (node) {
-      const hasChildren = Array.isArray(node.children) && node.children.length > 0;
-      const isOpen = !!expandedMap[node.id];
-
-      const row = document.createElement('div');
-      row.className = 'vault-tree-row';
-
-      if (hasChildren) {
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'vault-toggle-btn';
-        toggleBtn.textContent = isOpen ? '▾' : '▸';
-        toggleBtn.addEventListener('click', function () {
-          expandedMap[node.id] = !expandedMap[node.id];
-          renderTree();
-        });
-        row.appendChild(toggleBtn);
-      } else {
-        const spacer = document.createElement('span');
-        spacer.className = 'vault-toggle-spacer';
-        row.appendChild(spacer);
-      }
-
-      const postBtn = document.createElement('button');
-      postBtn.type = 'button';
-      postBtn.className = 'vault-tree-post' + (node.id === selectedPostId ? ' active' : '');
-      postBtn.textContent = '📄 ' + node.title;
-      postBtn.addEventListener('click', function () {
-        selectedPostId = node.id;
+    itemBarEl.hidden = false;
+    items.forEach(function (item) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vault-item-pill' + (item.id === selectedPostId ? ' active' : '');
+      btn.textContent = item.title;
+      btn.addEventListener('click', function () {
+        if (item.id === selectedPostId) return;
+        selectedPostId = item.id;
         render();
       });
-      row.appendChild(postBtn);
-      container.appendChild(row);
-
-      if (hasChildren && isOpen) {
-        const childWrap = document.createElement('div');
-        childWrap.className = 'vault-tree-children';
-        renderTreeNodes(node.children, childWrap);
-        container.appendChild(childWrap);
-      }
+      itemBarEl.appendChild(btn);
     });
   }
 
-  function renderTree() {
-    treeEl.innerHTML = '';
-    renderTreeNodes(getTabPosts(activeTab), treeEl);
-  }
-
-  function renderBreadcrumb(trail) {
+  function renderBreadcrumb(currentItem) {
     breadcrumbEl.innerHTML = '';
     const rootSpan = document.createElement('span');
     rootSpan.className = 'vault-crumb-current';
     rootSpan.textContent = '🔓 Vault';
     breadcrumbEl.appendChild(rootSpan);
 
-    if (!trail || !trail.length) return;
+    const tabSep = document.createElement('span');
+    tabSep.textContent = '/';
+    breadcrumbEl.appendChild(tabSep);
 
-    trail.forEach(function (node, idx) {
-      const sep = document.createElement('span');
-      sep.textContent = '/';
-      breadcrumbEl.appendChild(sep);
+    const tabSpan = document.createElement('span');
+    tabSpan.className = currentItem ? 'vault-crumb-btn' : 'vault-crumb-current';
+    tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : 'Memo';
+    breadcrumbEl.appendChild(tabSpan);
 
-      if (idx === trail.length - 1) {
-        const cur = document.createElement('span');
-        cur.className = 'vault-crumb-current';
-        cur.textContent = node.title;
-        breadcrumbEl.appendChild(cur);
-      } else {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'vault-crumb-btn';
-        btn.textContent = node.title;
-        btn.addEventListener('click', function () {
-          selectedPostId = node.id;
-          render();
-        });
-        breadcrumbEl.appendChild(btn);
-      }
-    });
+    if (!currentItem) return;
+
+    const itemSep = document.createElement('span');
+    itemSep.textContent = '/';
+    breadcrumbEl.appendChild(itemSep);
+
+    const cur = document.createElement('span');
+    cur.className = 'vault-crumb-current';
+    cur.textContent = currentItem.title;
+    breadcrumbEl.appendChild(cur);
   }
 
   function renderDumpViewer(post, container) {
@@ -1104,64 +1028,79 @@ layout: default
 
     const body = document.createElement('div');
     body.className = 'vault-card-body';
-    if (Array.isArray(post.questions) && post.questions.length > 0) {
+
+    const hasQuestions = Array.isArray(post.questions) && post.questions.length > 0;
+    const hasCore = !!post.coreContent;
+    const currentMode = modeByPost[post.id] || (hasQuestions ? 'dump' : 'core');
+
+    if (hasQuestions && hasCore) {
+      const modeTabs = document.createElement('div');
+      modeTabs.className = 'vault-mode-tabs';
+
+      const dumpBtn = document.createElement('button');
+      dumpBtn.type = 'button';
+      dumpBtn.className = 'vault-mode-btn' + (currentMode === 'dump' ? ' active' : '');
+      dumpBtn.textContent = '덤프 문제 (' + post.questions.length + ')';
+      dumpBtn.addEventListener('click', function () {
+        if (currentMode === 'dump') return;
+        modeByPost[post.id] = 'dump';
+        isAnswerRevealed = false;
+        renderMain(post);
+      });
+
+      const coreBtn = document.createElement('button');
+      coreBtn.type = 'button';
+      coreBtn.className = 'vault-mode-btn' + (currentMode === 'core' ? ' active' : '');
+      coreBtn.textContent = '핵심 정리';
+      coreBtn.addEventListener('click', function () {
+        if (currentMode === 'core') return;
+        modeByPost[post.id] = 'core';
+        renderMain(post);
+      });
+
+      modeTabs.appendChild(dumpBtn);
+      modeTabs.appendChild(coreBtn);
+      body.appendChild(modeTabs);
+    }
+
+    if (hasQuestions && currentMode === 'dump') {
       renderDumpViewer(post, body);
+    } else if (hasCore && currentMode === 'core') {
+      const coreWrap = document.createElement('div');
+      coreWrap.innerHTML = post.coreContent;
+      body.appendChild(coreWrap);
     } else {
       body.innerHTML = post.content || '';
     }
     card.appendChild(body);
-
-    if (Array.isArray(post.children) && post.children.length > 0) {
-      const subWrap = document.createElement('div');
-      subWrap.className = 'vault-subposts';
-
-      const subTitle = document.createElement('div');
-      subTitle.className = 'vault-subposts-title';
-      subTitle.textContent = '하위 게시물 (' + post.children.length + ')';
-      subWrap.appendChild(subTitle);
-
-      post.children.forEach(function (child) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'vault-subpost-btn';
-        btn.innerHTML = '<span>📄 ' + child.title + '</span><span>→</span>';
-        btn.addEventListener('click', function () {
-          expandedMap[post.id] = true;
-          selectedPostId = child.id;
-          render();
-        });
-        subWrap.appendChild(btn);
-      });
-
-      card.appendChild(subWrap);
-    }
 
     mainEl.appendChild(card);
   }
 
   function render() {
     isAnswerRevealed = false;
-    const tabPosts = getTabPosts(activeTab);
-    let trail = findTrail(tabPosts, selectedPostId, []);
-    if (!trail && tabPosts.length > 0) {
-      selectedPostId = tabPosts[0].id;
-      trail = [tabPosts[0]];
-    } else if (tabPosts.length === 0) {
+    const tabItems = getTabPosts(activeTab);
+    let currentItem = tabItems.find(function (item) {
+      return item.id === selectedPostId;
+    }) || null;
+
+    if (!currentItem && tabItems.length > 0) {
+      currentItem = tabItems[0];
+      selectedPostId = currentItem.id;
+    } else if (tabItems.length === 0) {
       selectedPostId = null;
-      trail = [];
     }
+
     if (selectedPostId) {
       selectedByTab[activeTab] = selectedPostId;
     }
-    const currentPost = trail && trail.length ? trail[trail.length - 1] : null;
-    renderBreadcrumb(trail);
-    renderTree();
-    renderMain(currentPost);
+    renderBreadcrumb(currentItem);
+    renderItemBar(tabItems);
+    renderMain(currentItem);
   }
 
   function openVault(posts, expiresAt) {
     rootPosts = posts;
-    initExpanded(rootPosts);
     if (getTabPosts('memo').length === 0 && getTabPosts('cert').length > 0) {
       activeTab = 'cert';
     } else {
