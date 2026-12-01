@@ -40,6 +40,10 @@ layout: default
 </div>
 
 <div id="vault-unlocked" hidden>
+  <div class="log-main-tabs vault-main-tabs" id="vault-main-tabs">
+    <button type="button" class="log-main-tab active" data-vault-tab="memo">Memo</button>
+    <button type="button" class="log-main-tab" data-vault-tab="cert">Certificate Dump</button>
+  </div>
   <div class="vault-toolbar">
     <div id="vault-breadcrumb" class="vault-breadcrumb"></div>
     <div class="vault-toolbar-actions">
@@ -181,6 +185,18 @@ layout: default
     color: #737373;
   }
 
+  .vault-main-tabs {
+    margin-bottom: 1.15rem;
+  }
+  .vault-empty-state {
+    padding: 2.5rem 1.5rem;
+    border: 1px dashed #d4d4d4;
+    border-radius: 12px;
+    background: #fafafa;
+    text-align: center;
+    color: #737373;
+    font-size: 0.94rem;
+  }
   .vault-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -403,6 +419,202 @@ layout: default
     background: #ffffff;
     border-color: #0a0a0a;
   }
+  .vault-dump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background: #fafafa;
+  }
+  .vault-dump-counter {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #0a0a0a;
+  }
+  .vault-dump-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .vault-dump-pill {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 0.5rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #525252;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .vault-dump-pill:hover {
+    border-color: #0a0a0a;
+    color: #0a0a0a;
+  }
+  .vault-dump-pill.active {
+    background: #0a0a0a;
+    border-color: #0a0a0a;
+    color: #ffffff;
+  }
+  .vault-dump-question-title {
+    margin: 0 0 0.85rem 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0a0a0a;
+  }
+  .vault-dump-choices {
+    list-style: none;
+    margin: 1rem 0 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .vault-dump-choice {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #262626;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .vault-dump-choice:hover {
+    border-color: #737373;
+    background: #fafafa;
+  }
+  .vault-dump-choice.selected {
+    border-color: #0a0a0a;
+    background: #f5f5f5;
+    font-weight: 600;
+  }
+  .vault-answer-wrap {
+    margin-top: 1.5rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background: #fafafa;
+    overflow: hidden;
+  }
+  .vault-answer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid #e5e5e5;
+    background: #f5f5f5;
+  }
+  .vault-answer-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #525252;
+    letter-spacing: 0.03em;
+  }
+  .vault-answer-toggle {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #0a0a0a;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vault-answer-toggle:hover {
+    border-color: #0a0a0a;
+  }
+  .vault-answer-box {
+    position: relative;
+    padding: 1rem 1.15rem;
+  }
+  .vault-answer-box.is-blurred {
+    cursor: pointer;
+  }
+  .vault-answer-box.is-blurred .vault-answer-content {
+    filter: blur(8px);
+    user-select: none;
+    pointer-events: none;
+  }
+  .vault-answer-content {
+    transition: filter 0.2s ease;
+  }
+  .vault-answer-badge {
+    display: inline-block;
+    margin-bottom: 0.6rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    background: #0a0a0a;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .vault-answer-value {
+    margin-bottom: 0.85rem;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #0a0a0a;
+  }
+  .vault-answer-explanation {
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: #262626;
+  }
+  .vault-answer-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(250, 250, 250, 0.45);
+  }
+  .vault-answer-overlay-pill {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: #0a0a0a;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+  .vault-dump-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e5e5;
+  }
+  .vault-dump-page-btn {
+    padding: 0.55rem 1.05rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0a0a0a;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .vault-dump-page-btn:hover:not(:disabled) {
+    background: #0a0a0a;
+    border-color: #0a0a0a;
+    color: #ffffff;
+  }
+  .vault-dump-page-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
   @media (max-width: 900px) {
     .vault-layout {
       grid-template-columns: 1fr;
@@ -431,13 +643,39 @@ layout: default
   const treeEl = document.getElementById('vault-tree');
   const mainEl = document.getElementById('vault-main');
   const relockBtn = document.getElementById('vault-relock');
+  const tabButtons = document.querySelectorAll('#vault-main-tabs .log-main-tab');
   const payloadB64 = document.getElementById('vault-payload').textContent.trim();
   const payloadSig = payloadB64.slice(0, 32);
 
   let rootPosts = [];
+  let activeTab = 'memo';
   let selectedPostId = null;
   let timerInterval = null;
   const expandedMap = {};
+  const selectedByTab = {};
+  const questionIndexByPost = {};
+  const selectedChoiceByKey = {};
+  let isAnswerRevealed = false;
+
+  function isCertRoot(node) {
+    const key = ((node.id || '') + ' ' + (node.title || '')).toLowerCase();
+    return /cert|dump|자격증/.test(key);
+  }
+
+  function getTabPosts(tab) {
+    if (tab === 'cert') {
+      return rootPosts.filter(isCertRoot);
+    }
+    return rootPosts.filter(function (node) {
+      return !isCertRoot(node);
+    });
+  }
+
+  function updateTabButtons() {
+    tabButtons.forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-vault-tab') === activeTab);
+    });
+  }
 
   function b64ToBytes(b64) {
     const bin = atob(b64);
@@ -516,7 +754,19 @@ layout: default
       timerInterval = null;
     }
     rootPosts = [];
+    activeTab = 'memo';
     selectedPostId = null;
+    Object.keys(selectedByTab).forEach(function (key) {
+      delete selectedByTab[key];
+    });
+    Object.keys(questionIndexByPost).forEach(function (key) {
+      delete questionIndexByPost[key];
+    });
+    Object.keys(selectedChoiceByKey).forEach(function (key) {
+      delete selectedChoiceByKey[key];
+    });
+    isAnswerRevealed = false;
+    updateTabButtons();
     breadcrumbEl.innerHTML = '';
     treeEl.innerHTML = '';
     mainEl.innerHTML = '';
@@ -612,7 +862,7 @@ layout: default
 
   function renderTree() {
     treeEl.innerHTML = '';
-    renderTreeNodes(rootPosts, treeEl);
+    renderTreeNodes(getTabPosts(activeTab), treeEl);
   }
 
   function renderBreadcrumb(trail) {
@@ -648,9 +898,185 @@ layout: default
     });
   }
 
+  function renderDumpViewer(post, container) {
+    const questions = post.questions;
+    const total = questions.length;
+    let idx = questionIndexByPost[post.id] || 0;
+    if (idx < 0 || idx >= total) idx = 0;
+    questionIndexByPost[post.id] = idx;
+    const q = questions[idx];
+    const qKey = post.id + ':' + idx;
+
+    const nav = document.createElement('div');
+    nav.className = 'vault-dump-nav';
+
+    const counter = document.createElement('div');
+    counter.className = 'vault-dump-counter';
+    counter.textContent = '문제 ' + (idx + 1) + ' / ' + total;
+    nav.appendChild(counter);
+
+    const pills = document.createElement('div');
+    pills.className = 'vault-dump-pills';
+    questions.forEach(function (_, i) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'vault-dump-pill' + (i === idx ? ' active' : '');
+      pill.textContent = String(i + 1);
+      pill.addEventListener('click', function () {
+        if (i === idx) return;
+        questionIndexByPost[post.id] = i;
+        isAnswerRevealed = false;
+        renderMain(post);
+      });
+      pills.appendChild(pill);
+    });
+    nav.appendChild(pills);
+    container.appendChild(nav);
+
+    const qTitle = document.createElement('h3');
+    qTitle.className = 'vault-dump-question-title';
+    qTitle.textContent = q.title || ('Q' + (idx + 1));
+    container.appendChild(qTitle);
+
+    const qBody = document.createElement('div');
+    qBody.innerHTML = q.question || '';
+    container.appendChild(qBody);
+
+    if (Array.isArray(q.choices) && q.choices.length > 0) {
+      const list = document.createElement('ul');
+      list.className = 'vault-dump-choices';
+      q.choices.forEach(function (choiceHtml, cIdx) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vault-dump-choice' + (selectedChoiceByKey[qKey] === cIdx ? ' selected' : '');
+        btn.innerHTML = choiceHtml;
+        btn.addEventListener('click', function () {
+          selectedChoiceByKey[qKey] = cIdx;
+          renderMain(post);
+        });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+      container.appendChild(list);
+    }
+
+    const answerWrap = document.createElement('div');
+    answerWrap.className = 'vault-answer-wrap';
+
+    const answerHeader = document.createElement('div');
+    answerHeader.className = 'vault-answer-header';
+
+    const answerLabel = document.createElement('span');
+    answerLabel.className = 'vault-answer-label';
+    answerLabel.textContent = '정답 및 풀이';
+    answerHeader.appendChild(answerLabel);
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'vault-answer-toggle';
+    toggleBtn.textContent = isAnswerRevealed ? '숨기기' : '정답·풀이 보기';
+    toggleBtn.addEventListener('click', function () {
+      isAnswerRevealed = !isAnswerRevealed;
+      renderMain(post);
+    });
+    answerHeader.appendChild(toggleBtn);
+    answerWrap.appendChild(answerHeader);
+
+    const answerBox = document.createElement('div');
+    answerBox.className = 'vault-answer-box' + (isAnswerRevealed ? '' : ' is-blurred');
+    if (!isAnswerRevealed) {
+      answerBox.addEventListener('click', function () {
+        isAnswerRevealed = true;
+        renderMain(post);
+      });
+    }
+
+    const answerContent = document.createElement('div');
+    answerContent.className = 'vault-answer-content';
+
+    if (q.answer) {
+      const badge = document.createElement('div');
+      badge.className = 'vault-answer-badge';
+      badge.textContent = '정답';
+      answerContent.appendChild(badge);
+
+      const val = document.createElement('div');
+      val.className = 'vault-answer-value';
+      val.innerHTML = q.answer;
+      answerContent.appendChild(val);
+    }
+
+    if (q.explanation) {
+      const expBadge = document.createElement('div');
+      expBadge.className = 'vault-answer-badge';
+      expBadge.textContent = '풀이';
+      answerContent.appendChild(expBadge);
+
+      const exp = document.createElement('div');
+      exp.className = 'vault-answer-explanation';
+      exp.innerHTML = q.explanation;
+      answerContent.appendChild(exp);
+    }
+
+    answerBox.appendChild(answerContent);
+
+    if (!isAnswerRevealed) {
+      const overlay = document.createElement('div');
+      overlay.className = 'vault-answer-overlay';
+      const pill = document.createElement('span');
+      pill.className = 'vault-answer-overlay-pill';
+      pill.textContent = '클릭하여 정답 및 풀이 보기';
+      overlay.appendChild(pill);
+      answerBox.appendChild(overlay);
+    }
+
+    answerWrap.appendChild(answerBox);
+    container.appendChild(answerWrap);
+
+    const pager = document.createElement('div');
+    pager.className = 'vault-dump-pager';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'vault-dump-page-btn';
+    prevBtn.textContent = '← 이전 문제';
+    prevBtn.disabled = idx === 0;
+    prevBtn.addEventListener('click', function () {
+      if (idx > 0) {
+        questionIndexByPost[post.id] = idx - 1;
+        isAnswerRevealed = false;
+        renderMain(post);
+      }
+    });
+    pager.appendChild(prevBtn);
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'vault-dump-page-btn';
+    nextBtn.textContent = '다음 문제 →';
+    nextBtn.disabled = idx >= total - 1;
+    nextBtn.addEventListener('click', function () {
+      if (idx < total - 1) {
+        questionIndexByPost[post.id] = idx + 1;
+        isAnswerRevealed = false;
+        renderMain(post);
+      }
+    });
+    pager.appendChild(nextBtn);
+
+    container.appendChild(pager);
+  }
+
   function renderMain(post) {
     mainEl.innerHTML = '';
-    if (!post) return;
+    if (!post) {
+      const empty = document.createElement('div');
+      empty.className = 'vault-empty-state';
+      empty.textContent = '이 탭에 표시할 게시물이 없습니다.';
+      mainEl.appendChild(empty);
+      return;
+    }
 
     const card = document.createElement('section');
     card.className = 'vault-detail-card';
@@ -678,7 +1104,11 @@ layout: default
 
     const body = document.createElement('div');
     body.className = 'vault-card-body';
-    body.innerHTML = post.content || '';
+    if (Array.isArray(post.questions) && post.questions.length > 0) {
+      renderDumpViewer(post, body);
+    } else {
+      body.innerHTML = post.content || '';
+    }
     card.appendChild(body);
 
     if (Array.isArray(post.children) && post.children.length > 0) {
@@ -710,12 +1140,20 @@ layout: default
   }
 
   function render() {
-    let trail = findTrail(rootPosts, selectedPostId, []);
-    if (!trail && rootPosts.length > 0) {
-      selectedPostId = rootPosts[0].id;
-      trail = [rootPosts[0]];
+    isAnswerRevealed = false;
+    const tabPosts = getTabPosts(activeTab);
+    let trail = findTrail(tabPosts, selectedPostId, []);
+    if (!trail && tabPosts.length > 0) {
+      selectedPostId = tabPosts[0].id;
+      trail = [tabPosts[0]];
+    } else if (tabPosts.length === 0) {
+      selectedPostId = null;
+      trail = [];
     }
-    const currentPost = trail ? trail[trail.length - 1] : null;
+    if (selectedPostId) {
+      selectedByTab[activeTab] = selectedPostId;
+    }
+    const currentPost = trail && trail.length ? trail[trail.length - 1] : null;
     renderBreadcrumb(trail);
     renderTree();
     renderMain(currentPost);
@@ -724,13 +1162,33 @@ layout: default
   function openVault(posts, expiresAt) {
     rootPosts = posts;
     initExpanded(rootPosts);
-    selectedPostId = rootPosts.length ? rootPosts[0].id : null;
+    if (getTabPosts('memo').length === 0 && getTabPosts('cert').length > 0) {
+      activeTab = 'cert';
+    } else {
+      activeTab = 'memo';
+    }
+    updateTabButtons();
+    selectedPostId = null;
     render();
     startSessionTimer(expiresAt);
     pwInput.value = '';
     lockBox.hidden = true;
     unlockedBox.hidden = false;
   }
+
+  tabButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const nextTab = btn.getAttribute('data-vault-tab');
+      if (!nextTab || nextTab === activeTab) return;
+      if (selectedPostId) {
+        selectedByTab[activeTab] = selectedPostId;
+      }
+      activeTab = nextTab;
+      selectedPostId = selectedByTab[activeTab] || null;
+      updateTabButtons();
+      render();
+    });
+  });
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
