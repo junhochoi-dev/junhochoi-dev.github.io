@@ -833,6 +833,7 @@ layout: default
   let masterKeyB64 = null;
   let masterCryptoKey = null;
   let activeTab = 'memo';
+  let certStage = 'exams';
   let opicStage = 'domains';
   let pickerLayout = 'grid';
   let selectedPostId = null;
@@ -1083,9 +1084,10 @@ layout: default
     const tabSpan = document.createElement('span');
     tabSpan.className = currentItem ? 'vault-crumb-btn' : 'vault-crumb-current';
     tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : activeTab === 'opic' ? 'OPIc' : 'Memo';
-    if (activeTab === 'opic' && currentItem) {
+    if (currentItem && (activeTab === 'opic' || activeTab === 'cert')) {
       tabSpan.addEventListener('click', function () {
-        opicStage = 'domains';
+        if (activeTab === 'opic') opicStage = 'domains';
+        if (activeTab === 'cert') certStage = 'exams';
         selectedPostId = null;
         render();
       });
@@ -1113,10 +1115,31 @@ layout: default
     const bar = document.createElement('div');
     bar.className = 'vault-picker-bar';
 
+    const leftWrap = document.createElement('div');
+    leftWrap.style.display = 'flex';
+    leftWrap.style.alignItems = 'center';
+    leftWrap.style.gap = '10px';
+    leftWrap.style.flexWrap = 'wrap';
+
+    if (isCertItem(post)) {
+      const backExamBtn = document.createElement('button');
+      backExamBtn.type = 'button';
+      backExamBtn.className = 'vault-dump-back-btn';
+      backExamBtn.textContent = '← 시험 목록';
+      backExamBtn.addEventListener('click', function () {
+        certStage = 'exams';
+        selectedPostId = null;
+        isAnswerRevealed = false;
+        render();
+      });
+      leftWrap.appendChild(backExamBtn);
+    }
+
     const countEl = document.createElement('div');
     countEl.className = 'vault-picker-count';
     countEl.textContent = '총 ' + total + '문제 · 풀고 싶은 문제를 선택하세요';
-    bar.appendChild(countEl);
+    leftWrap.appendChild(countEl);
+    bar.appendChild(leftWrap);
 
     const viewBtns = document.createElement('div');
     viewBtns.className = 'vault-picker-view-btns';
@@ -1534,25 +1557,25 @@ layout: default
     mainEl.appendChild(card);
   }
 
-  function renderOpicDomainPicker(tabItems) {
+  function renderCategoryPicker(tabItems, opts) {
     mainEl.innerHTML = '';
     const card = document.createElement('section');
     card.className = 'vault-detail-card';
 
     const title = document.createElement('h2');
     title.className = 'vault-card-title';
-    title.textContent = 'OPIc 도메인 선택';
+    title.textContent = opts.title;
     card.appendChild(title);
 
     const meta = document.createElement('div');
     meta.className = 'vault-card-meta';
-    meta.textContent = '도메인을 선택하면 공통 1번 자기소개부터 해당 도메인 기출 질문을 연습할 수 있습니다. (난이도 5~6 기준 총 15문제 / 1~2 기준 12문제)';
+    meta.textContent = opts.subtitle;
     card.appendChild(meta);
 
     if (!tabItems || tabItems.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'vault-empty-state';
-      empty.textContent = '등록된 OPIc 도메인이 없습니다.';
+      empty.textContent = opts.emptyText;
       card.appendChild(empty);
       mainEl.appendChild(card);
       return;
@@ -1577,11 +1600,11 @@ layout: default
       const qTotal = getTotalQuestions(item);
       const countSpan = document.createElement('span');
       countSpan.className = 'vault-opic-domain-count';
-      countSpan.textContent = '총 ' + qTotal + '문항 (자기소개 포함)';
+      countSpan.textContent = opts.countLabel(qTotal, item);
       dMeta.appendChild(countSpan);
 
       if (Array.isArray(item.tags)) {
-        item.tags.filter(function (t) { return t !== 'opic'; }).slice(0, 3).forEach(function (tag) {
+        item.tags.filter(function (t) { return t !== opts.excludeTag; }).slice(0, 3).forEach(function (tag) {
           const tagSpan = document.createElement('span');
           tagSpan.className = 'vault-tag';
           tagSpan.textContent = '#' + tag;
@@ -1591,13 +1614,7 @@ layout: default
 
       btn.appendChild(dMeta);
       btn.addEventListener('click', function () {
-        selectedPostId = item.id;
-        selectedByTab.opic = item.id;
-        opicStage = 'detail';
-        dumpStageByPost[item.id] = 'question';
-        questionIndexByPost[item.id] = 0;
-        isAnswerRevealed = false;
-        render();
+        opts.onSelect(item);
       });
       grid.appendChild(btn);
     });
@@ -1610,11 +1627,52 @@ layout: default
     isAnswerRevealed = false;
     const tabItems = getTabPosts(activeTab);
 
+    if (activeTab === 'cert' && certStage === 'exams') {
+      selectedPostId = null;
+      renderBreadcrumb(null);
+      renderItemBar([]);
+      renderCategoryPicker(tabItems, {
+        title: 'Certificate Dump 시험 선택',
+        subtitle: '응시하거나 학습할 자격증 시험을 선택하세요.',
+        emptyText: '등록된 자격증 덤프가 없습니다.',
+        excludeTag: 'dump',
+        countLabel: function (qTotal) {
+          return '총 ' + qTotal + '문항';
+        },
+        onSelect: function (item) {
+          selectedPostId = item.id;
+          selectedByTab.cert = item.id;
+          certStage = 'detail';
+          dumpStageByPost[item.id] = 'picker';
+          isAnswerRevealed = false;
+          render();
+        }
+      });
+      return;
+    }
+
     if (activeTab === 'opic' && opicStage === 'domains') {
       selectedPostId = null;
       renderBreadcrumb(null);
       renderItemBar([]);
-      renderOpicDomainPicker(tabItems);
+      renderCategoryPicker(tabItems, {
+        title: 'OPIc 도메인 선택',
+        subtitle: '도메인을 선택하면 공통 1번 자기소개부터 해당 도메인 기출 질문을 연습할 수 있습니다. (난이도 5~6 기준 총 15문제 / 1~2 기준 12문제)',
+        emptyText: '등록된 OPIc 도메인이 없습니다.',
+        excludeTag: 'opic',
+        countLabel: function (qTotal) {
+          return '총 ' + qTotal + '문항 (자기소개 포함)';
+        },
+        onSelect: function (item) {
+          selectedPostId = item.id;
+          selectedByTab.opic = item.id;
+          opicStage = 'detail';
+          dumpStageByPost[item.id] = 'question';
+          questionIndexByPost[item.id] = 0;
+          isAnswerRevealed = false;
+          render();
+        }
+      });
       return;
     }
 
@@ -1670,6 +1728,10 @@ layout: default
           opicStage = 'domains';
           selectedPostId = null;
           render();
+        } else if (nextTab === 'cert' && certStage !== 'exams') {
+          certStage = 'exams';
+          selectedPostId = null;
+          render();
         }
         return;
       }
@@ -1679,6 +1741,9 @@ layout: default
       activeTab = nextTab;
       if (activeTab === 'opic') {
         opicStage = 'domains';
+        selectedPostId = null;
+      } else if (activeTab === 'cert') {
+        certStage = 'exams';
         selectedPostId = null;
       } else {
         selectedPostId = selectedByTab[activeTab] || null;
