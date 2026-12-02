@@ -755,6 +755,47 @@ layout: default
     opacity: 0.35;
     cursor: not-allowed;
   }
+  .vault-opic-domain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .vault-opic-domain-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px;
+    text-align: left;
+    background: var(--bg-primary, #fff);
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .vault-opic-domain-card:hover {
+    border-color: var(--text-primary, #111);
+    background: var(--bg-secondary, #fafafa);
+  }
+  .vault-opic-domain-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary, #111);
+    line-height: 1.35;
+  }
+  .vault-opic-domain-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--text-muted, #666);
+  }
+  .vault-opic-domain-count {
+    font-weight: 600;
+    color: var(--text-primary, #111);
+  }
   @media (max-width: 900px) {
     .vault-layout {
       grid-template-columns: 1fr;
@@ -792,6 +833,7 @@ layout: default
   let masterKeyB64 = null;
   let masterCryptoKey = null;
   let activeTab = 'memo';
+  let opicStage = 'domains';
   let pickerLayout = 'grid';
   let selectedPostId = null;
   let timerInterval = null;
@@ -1041,6 +1083,13 @@ layout: default
     const tabSpan = document.createElement('span');
     tabSpan.className = currentItem ? 'vault-crumb-btn' : 'vault-crumb-current';
     tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : activeTab === 'opic' ? 'OPIc' : 'Memo';
+    if (activeTab === 'opic' && currentItem) {
+      tabSpan.addEventListener('click', function () {
+        opicStage = 'domains';
+        selectedPostId = null;
+        render();
+      });
+    }
     breadcrumbEl.appendChild(tabSpan);
 
     if (!currentItem) return;
@@ -1141,8 +1190,15 @@ layout: default
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
     backBtn.className = 'vault-dump-back-btn';
-    backBtn.textContent = '← 문제 목록';
+    backBtn.textContent = isOPIcItem(post) ? '← 도메인 목록' : '← 문제 목록';
     backBtn.addEventListener('click', function () {
+      if (isOPIcItem(post)) {
+        opicStage = 'domains';
+        selectedPostId = null;
+        isAnswerRevealed = false;
+        render();
+        return;
+      }
       dumpStageByPost[post.id] = 'picker';
       isAnswerRevealed = false;
       renderMain(post);
@@ -1478,9 +1534,90 @@ layout: default
     mainEl.appendChild(card);
   }
 
+  function renderOpicDomainPicker(tabItems) {
+    mainEl.innerHTML = '';
+    const card = document.createElement('section');
+    card.className = 'vault-detail-card';
+
+    const title = document.createElement('h2');
+    title.className = 'vault-card-title';
+    title.textContent = 'OPIc 도메인 선택';
+    card.appendChild(title);
+
+    const meta = document.createElement('div');
+    meta.className = 'vault-card-meta';
+    meta.textContent = '도메인을 선택하면 공통 1번 자기소개부터 해당 도메인 기출 질문을 연습할 수 있습니다. (난이도 5~6 기준 총 15문제 / 1~2 기준 12문제)';
+    card.appendChild(meta);
+
+    if (!tabItems || tabItems.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'vault-empty-state';
+      empty.textContent = '등록된 OPIc 도메인이 없습니다.';
+      card.appendChild(empty);
+      mainEl.appendChild(card);
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'vault-opic-domain-grid';
+
+    tabItems.forEach(function (item) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vault-opic-domain-card';
+
+      const dTitle = document.createElement('div');
+      dTitle.className = 'vault-opic-domain-title';
+      dTitle.textContent = item.title;
+      btn.appendChild(dTitle);
+
+      const dMeta = document.createElement('div');
+      dMeta.className = 'vault-opic-domain-meta';
+
+      const qTotal = getTotalQuestions(item);
+      const countSpan = document.createElement('span');
+      countSpan.className = 'vault-opic-domain-count';
+      countSpan.textContent = '총 ' + qTotal + '문항 (자기소개 포함)';
+      dMeta.appendChild(countSpan);
+
+      if (Array.isArray(item.tags)) {
+        item.tags.filter(function (t) { return t !== 'opic'; }).slice(0, 3).forEach(function (tag) {
+          const tagSpan = document.createElement('span');
+          tagSpan.className = 'vault-tag';
+          tagSpan.textContent = '#' + tag;
+          dMeta.appendChild(tagSpan);
+        });
+      }
+
+      btn.appendChild(dMeta);
+      btn.addEventListener('click', function () {
+        selectedPostId = item.id;
+        selectedByTab.opic = item.id;
+        opicStage = 'detail';
+        dumpStageByPost[item.id] = 'question';
+        questionIndexByPost[item.id] = 0;
+        isAnswerRevealed = false;
+        render();
+      });
+      grid.appendChild(btn);
+    });
+
+    card.appendChild(grid);
+    mainEl.appendChild(card);
+  }
+
   function render() {
     isAnswerRevealed = false;
     const tabItems = getTabPosts(activeTab);
+
+    if (activeTab === 'opic' && opicStage === 'domains') {
+      selectedPostId = null;
+      renderBreadcrumb(null);
+      renderItemBar([]);
+      renderOpicDomainPicker(tabItems);
+      return;
+    }
+
     let currentItem = tabItems.find(function (item) {
       return item.id === selectedPostId;
     }) || null;
@@ -1527,12 +1664,25 @@ layout: default
   tabButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       const nextTab = btn.getAttribute('data-vault-tab');
-      if (!nextTab || nextTab === activeTab) return;
+      if (!nextTab) return;
+      if (nextTab === activeTab) {
+        if (nextTab === 'opic' && opicStage !== 'domains') {
+          opicStage = 'domains';
+          selectedPostId = null;
+          render();
+        }
+        return;
+      }
       if (selectedPostId) {
         selectedByTab[activeTab] = selectedPostId;
       }
       activeTab = nextTab;
-      selectedPostId = selectedByTab[activeTab] || null;
+      if (activeTab === 'opic') {
+        opicStage = 'domains';
+        selectedPostId = null;
+      } else {
+        selectedPostId = selectedByTab[activeTab] || null;
+      }
       updateTabButtons();
       render();
     });
