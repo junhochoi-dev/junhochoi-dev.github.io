@@ -43,6 +43,7 @@ layout: default
   <div class="log-main-tabs vault-main-tabs" id="vault-main-tabs">
     <button type="button" class="log-main-tab active" data-vault-tab="memo">Memo</button>
     <button type="button" class="log-main-tab" data-vault-tab="cert">Certificate Dump</button>
+    <button type="button" class="log-main-tab" data-vault-tab="opic">OPIc</button>
   </div>
   <div class="vault-toolbar">
     <div id="vault-breadcrumb" class="vault-breadcrumb"></div>
@@ -804,17 +805,27 @@ layout: default
 
   function isCertItem(node) {
     if (node.category === 'cert') return true;
-    if (node.category === 'memo') return false;
+    if (node.category === 'memo' || node.category === 'opic') return false;
     const key = ((node.id || '') + ' ' + (node.title || '')).toLowerCase();
     return /cert|dump|자격증|aws|cka|prometheus|gcp/.test(key);
+  }
+
+  function isOPIcItem(node) {
+    if (node.category === 'opic') return true;
+    if (node.category === 'memo' || node.category === 'cert') return false;
+    const key = ((node.id || '') + ' ' + (node.title || '')).toLowerCase();
+    return /opic|오픽/.test(key);
   }
 
   function getTabPosts(tab) {
     if (tab === 'cert') {
       return rootPosts.filter(isCertItem);
     }
+    if (tab === 'opic') {
+      return rootPosts.filter(isOPIcItem);
+    }
     return rootPosts.filter(function (node) {
-      return !isCertItem(node);
+      return !isCertItem(node) && !isOPIcItem(node);
     });
   }
 
@@ -1029,7 +1040,7 @@ layout: default
 
     const tabSpan = document.createElement('span');
     tabSpan.className = currentItem ? 'vault-crumb-btn' : 'vault-crumb-current';
-    tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : 'Memo';
+    tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : activeTab === 'opic' ? 'OPIc' : 'Memo';
     breadcrumbEl.appendChild(tabSpan);
 
     if (!currentItem) return;
@@ -1214,7 +1225,8 @@ layout: default
 
   function renderDumpViewer(post, container) {
     const total = getTotalQuestions(post);
-    const stage = dumpStageByPost[post.id] || 'picker';
+    const isOpic = isOPIcItem(post);
+    const stage = dumpStageByPost[post.id] || (isOpic ? 'question' : 'picker');
     if (stage === 'picker') {
       renderDumpPicker(post, container, total);
       return;
@@ -1281,13 +1293,13 @@ layout: default
 
     const answerLabel = document.createElement('span');
     answerLabel.className = 'vault-answer-label';
-    answerLabel.textContent = '정답 및 풀이';
+    answerLabel.textContent = isOpic ? '모범 답변 및 표현' : '정답 및 풀이';
     answerHeader.appendChild(answerLabel);
 
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
     toggleBtn.className = 'vault-answer-toggle';
-    toggleBtn.textContent = isAnswerRevealed ? '숨기기' : '정답·풀이 보기';
+    toggleBtn.textContent = isAnswerRevealed ? '숨기기' : (isOpic ? '모범 답변 보기' : '정답·풀이 보기');
     toggleBtn.addEventListener('click', function () {
       isAnswerRevealed = !isAnswerRevealed;
       renderMain(post);
@@ -1310,7 +1322,7 @@ layout: default
     if (q.answer) {
       const badge = document.createElement('div');
       badge.className = 'vault-answer-badge';
-      badge.textContent = '정답';
+      badge.textContent = isOpic ? 'Sample Answer' : '정답';
       answerContent.appendChild(badge);
 
       const val = document.createElement('div');
@@ -1322,7 +1334,7 @@ layout: default
     if (q.explanation) {
       const expBadge = document.createElement('div');
       expBadge.className = 'vault-answer-badge';
-      expBadge.textContent = '풀이';
+      expBadge.textContent = isOpic ? '핵심 표현 · 답변 팁' : '풀이';
       answerContent.appendChild(expBadge);
 
       const exp = document.createElement('div');
@@ -1338,7 +1350,7 @@ layout: default
       overlay.className = 'vault-answer-overlay';
       const pill = document.createElement('span');
       pill.className = 'vault-answer-overlay-pill';
-      pill.textContent = '클릭하여 정답 및 풀이 보기';
+      pill.textContent = isOpic ? '클릭하여 모범 답변 및 팁 보기' : '클릭하여 정답 및 풀이 보기';
       overlay.appendChild(pill);
       answerBox.appendChild(overlay);
     }
@@ -1429,7 +1441,7 @@ layout: default
       const dumpBtn = document.createElement('button');
       dumpBtn.type = 'button';
       dumpBtn.className = 'vault-mode-btn' + (currentMode === 'dump' ? ' active' : '');
-      dumpBtn.textContent = '덤프 문제 (' + qCount + ')';
+      dumpBtn.textContent = (isOPIcItem(post) ? '질문 연습 (' : '덤프 문제 (') + qCount + ')';
       dumpBtn.addEventListener('click', function () {
         if (currentMode === 'dump') return;
         modeByPost[post.id] = 'dump';
