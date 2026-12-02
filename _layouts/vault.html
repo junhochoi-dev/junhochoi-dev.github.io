@@ -796,6 +796,48 @@ layout: default
     font-weight: 600;
     color: var(--text-primary, #111);
   }
+  .vault-picker-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .vault-picker-logo {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: #fff;
+    padding: 4px;
+    border: 1px solid var(--border-color, #e5e5e5);
+  }
+  .vault-group-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .vault-card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .vault-card-title-row .vault-card-title {
+    margin-bottom: 0;
+  }
+  .vault-card-title-logo {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: #fff;
+    padding: 3px;
+    border: 1px solid var(--border-color, #e5e5e5);
+    flex-shrink: 0;
+  }
   @media (max-width: 900px) {
     .vault-layout {
       grid-template-columns: 1fr;
@@ -833,7 +875,8 @@ layout: default
   let masterKeyB64 = null;
   let masterCryptoKey = null;
   let activeTab = 'memo';
-  let certStage = 'exams';
+  let certStage = 'groups';
+  let selectedCertGroup = null;
   let opicStage = 'domains';
   let pickerLayout = 'grid';
   let selectedPostId = null;
@@ -851,6 +894,28 @@ layout: default
     if (node.category === 'memo' || node.category === 'opic') return false;
     const key = ((node.id || '') + ' ' + (node.title || '')).toLowerCase();
     return /cert|dump|자격증|aws|cka|prometheus|gcp/.test(key);
+  }
+
+  const CERT_GROUPS = [
+    { id: 'aws', label: 'AWS', subtitle: 'Amazon Web Services', logo: '/assets/vault/logos/aws.svg' },
+    { id: 'cncf', label: 'CNCF', subtitle: 'Cloud Native Computing Foundation', logo: '/assets/vault/logos/cncf.svg' },
+    { id: 'google', label: 'Google', subtitle: 'Google Cloud', logo: '/assets/vault/logos/googlecloud.svg' }
+  ];
+
+  function getCertGroupId(node) {
+    const key = ((node.id || '') + ' ' + (node.title || '')).toLowerCase();
+    if (/aws/.test(key)) return 'aws';
+    if (/gcp|google/.test(key)) return 'google';
+    return 'cncf';
+  }
+
+  function getCertExamLogo(node) {
+    const key = ((node.id || '') + ' ' + (node.title || '')).toLowerCase();
+    if (/aws/.test(key)) return BASE_URL + '/assets/vault/logos/aws.svg';
+    if (/cka|kubernetes/.test(key)) return BASE_URL + '/assets/vault/logos/kubernetes.svg';
+    if (/prometheus/.test(key)) return BASE_URL + '/assets/vault/logos/prometheus.svg';
+    if (/gcp|google/.test(key)) return BASE_URL + '/assets/vault/logos/googlecloud.svg';
+    return BASE_URL + '/assets/vault/logos/cncf.svg';
   }
 
   function isOPIcItem(node) {
@@ -1082,17 +1147,43 @@ layout: default
     breadcrumbEl.appendChild(tabSep);
 
     const tabSpan = document.createElement('span');
-    tabSpan.className = currentItem ? 'vault-crumb-btn' : 'vault-crumb-current';
+    const inCertGroupOrDetail = activeTab === 'cert' && (certStage !== 'groups' || currentItem);
+    const inOpicDetail = activeTab === 'opic' && currentItem;
+    tabSpan.className = (inCertGroupOrDetail || inOpicDetail) ? 'vault-crumb-btn' : 'vault-crumb-current';
     tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : activeTab === 'opic' ? 'OPIc' : 'Memo';
-    if (currentItem && (activeTab === 'opic' || activeTab === 'cert')) {
+    if (inCertGroupOrDetail || inOpicDetail) {
       tabSpan.addEventListener('click', function () {
         if (activeTab === 'opic') opicStage = 'domains';
-        if (activeTab === 'cert') certStage = 'exams';
+        if (activeTab === 'cert') {
+          certStage = 'groups';
+          selectedCertGroup = null;
+        }
         selectedPostId = null;
         render();
       });
     }
     breadcrumbEl.appendChild(tabSpan);
+
+    if (activeTab === 'cert' && selectedCertGroup && certStage !== 'groups') {
+      const grpObj = CERT_GROUPS.find(function (g) { return g.id === selectedCertGroup; });
+      if (grpObj) {
+        const grpSep = document.createElement('span');
+        grpSep.textContent = '/';
+        breadcrumbEl.appendChild(grpSep);
+
+        const grpSpan = document.createElement('span');
+        grpSpan.className = currentItem ? 'vault-crumb-btn' : 'vault-crumb-current';
+        grpSpan.textContent = grpObj.label;
+        if (currentItem) {
+          grpSpan.addEventListener('click', function () {
+            certStage = 'exams';
+            selectedPostId = null;
+            render();
+          });
+        }
+        breadcrumbEl.appendChild(grpSpan);
+      }
+    }
 
     if (!currentItem) return;
 
@@ -1484,10 +1575,26 @@ layout: default
     const card = document.createElement('section');
     card.className = 'vault-detail-card';
 
-    const title = document.createElement('h2');
-    title.className = 'vault-card-title';
-    title.textContent = post.title;
-    card.appendChild(title);
+    if (isCertItem(post)) {
+      const titleRow = document.createElement('div');
+      titleRow.className = 'vault-card-title-row';
+      const logoImg = document.createElement('img');
+      logoImg.className = 'vault-card-title-logo';
+      logoImg.src = getCertExamLogo(post);
+      logoImg.alt = post.title;
+      titleRow.appendChild(logoImg);
+
+      const title = document.createElement('h2');
+      title.className = 'vault-card-title';
+      title.textContent = post.title;
+      titleRow.appendChild(title);
+      card.appendChild(titleRow);
+    } else {
+      const title = document.createElement('h2');
+      title.className = 'vault-card-title';
+      title.textContent = post.title;
+      card.appendChild(title);
+    }
 
     const meta = document.createElement('div');
     meta.className = 'vault-card-meta';
@@ -1562,10 +1669,32 @@ layout: default
     const card = document.createElement('section');
     card.className = 'vault-detail-card';
 
+    const headerWrap = document.createElement('div');
+    headerWrap.className = 'vault-group-header';
+
+    if (opts.backButton) {
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'vault-dump-back-btn';
+      backBtn.textContent = opts.backButton.text;
+      backBtn.addEventListener('click', opts.backButton.onClick);
+      headerWrap.appendChild(backBtn);
+    }
+
+    if (opts.headerLogo) {
+      const hLogo = document.createElement('img');
+      hLogo.className = 'vault-card-title-logo';
+      hLogo.src = opts.headerLogo;
+      hLogo.alt = opts.title;
+      headerWrap.appendChild(hLogo);
+    }
+
     const title = document.createElement('h2');
     title.className = 'vault-card-title';
+    title.style.marginBottom = '0';
     title.textContent = opts.title;
-    card.appendChild(title);
+    headerWrap.appendChild(title);
+    card.appendChild(headerWrap);
 
     const meta = document.createElement('div');
     meta.className = 'vault-card-meta';
@@ -1589,10 +1718,23 @@ layout: default
       btn.type = 'button';
       btn.className = 'vault-opic-domain-card';
 
+      const topRow = document.createElement('div');
+      topRow.className = 'vault-picker-card-top';
+
+      const logoSrc = opts.logoUrl ? opts.logoUrl(item) : null;
+      if (logoSrc) {
+        const img = document.createElement('img');
+        img.className = 'vault-picker-logo';
+        img.src = logoSrc;
+        img.alt = item.title || item.label || '';
+        topRow.appendChild(img);
+      }
+
       const dTitle = document.createElement('div');
       dTitle.className = 'vault-opic-domain-title';
-      dTitle.textContent = item.title;
-      btn.appendChild(dTitle);
+      dTitle.textContent = item.title || item.label || '';
+      topRow.appendChild(dTitle);
+      btn.appendChild(topRow);
 
       const dMeta = document.createElement('div');
       dMeta.className = 'vault-opic-domain-meta';
@@ -1627,15 +1769,74 @@ layout: default
     isAnswerRevealed = false;
     const tabItems = getTabPosts(activeTab);
 
-    if (activeTab === 'cert' && certStage === 'exams') {
+    if (activeTab === 'cert' && certStage === 'groups') {
       selectedPostId = null;
       renderBreadcrumb(null);
       renderItemBar([]);
-      renderCategoryPicker(tabItems, {
-        title: 'Certificate Dump 시험 선택',
+      const groupItems = CERT_GROUPS.map(function (grp) {
+        const exams = tabItems.filter(function (item) {
+          return getCertGroupId(item) === grp.id;
+        });
+        const totalQuestions = exams.reduce(function (sum, ex) {
+          return sum + getTotalQuestions(ex);
+        }, 0);
+        return {
+          id: grp.id,
+          title: grp.label,
+          subtitle: grp.subtitle,
+          logo: BASE_URL + grp.logo,
+          examCount: exams.length,
+          totalQuestions: totalQuestions,
+          tags: [grp.subtitle]
+        };
+      }).filter(function (g) { return g.examCount > 0; });
+
+      renderCategoryPicker(groupItems, {
+        title: 'Certificate Dump 그룹 선택',
+        subtitle: '인증 기관(AWS · CNCF · Google)을 선택하면 해당 그룹의 시험 목록을 볼 수 있습니다.',
+        emptyText: '등록된 자격증 그룹이 없습니다.',
+        excludeTag: '',
+        logoUrl: function (item) {
+          return item.logo;
+        },
+        countLabel: function (_qTotal, item) {
+          return item.examCount + '개 시험 · 총 ' + item.totalQuestions + '문항';
+        },
+        onSelect: function (grpItem) {
+          selectedCertGroup = grpItem.id;
+          certStage = 'exams';
+          render();
+        }
+      });
+      return;
+    }
+
+    if (activeTab === 'cert' && certStage === 'exams') {
+      selectedPostId = null;
+      const grpObj = CERT_GROUPS.find(function (g) { return g.id === selectedCertGroup; });
+      const filteredExams = selectedCertGroup
+        ? tabItems.filter(function (item) { return getCertGroupId(item) === selectedCertGroup; })
+        : tabItems;
+      renderBreadcrumb(null);
+      renderItemBar([]);
+      renderCategoryPicker(filteredExams, {
+        title: (grpObj ? grpObj.label + ' ' : '') + '시험 선택',
         subtitle: '응시하거나 학습할 자격증 시험을 선택하세요.',
-        emptyText: '등록된 자격증 덤프가 없습니다.',
+        emptyText: '이 그룹에 등록된 시험이 없습니다.',
         excludeTag: 'dump',
+        headerLogo: grpObj ? (BASE_URL + grpObj.logo) : null,
+        backButton: {
+          text: '← 그룹 목록',
+          onClick: function () {
+            certStage = 'groups';
+            selectedCertGroup = null;
+            selectedPostId = null;
+            render();
+          }
+        },
+        logoUrl: function (item) {
+          return getCertExamLogo(item);
+        },
         countLabel: function (qTotal) {
           return '총 ' + qTotal + '문항';
         },
@@ -1691,7 +1892,10 @@ layout: default
       selectedByTab[activeTab] = selectedPostId;
     }
     renderBreadcrumb(currentItem);
-    renderItemBar(tabItems);
+    const barItems = (activeTab === 'cert' && selectedCertGroup)
+      ? tabItems.filter(function (item) { return getCertGroupId(item) === selectedCertGroup; })
+      : tabItems;
+    renderItemBar(barItems);
     renderMain(currentItem);
   }
 
@@ -1728,8 +1932,9 @@ layout: default
           opicStage = 'domains';
           selectedPostId = null;
           render();
-        } else if (nextTab === 'cert' && certStage !== 'exams') {
-          certStage = 'exams';
+        } else if (nextTab === 'cert' && certStage !== 'groups') {
+          certStage = 'groups';
+          selectedCertGroup = null;
           selectedPostId = null;
           render();
         }
@@ -1743,7 +1948,8 @@ layout: default
         opicStage = 'domains';
         selectedPostId = null;
       } else if (activeTab === 'cert') {
-        certStage = 'exams';
+        certStage = 'groups';
+        selectedCertGroup = null;
         selectedPostId = null;
       } else {
         selectedPostId = selectedByTab[activeTab] || null;
