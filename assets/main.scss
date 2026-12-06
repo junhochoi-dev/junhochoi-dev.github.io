@@ -560,7 +560,7 @@ a:hover {
   font-weight: 600;
 }
 
-/* 3-Column Table Layout for Certifications & Awards */
+/* Table Layout for Certifications (4-Col) & Awards (3-Col) */
 .record-header {
   display: grid;
   grid-template-columns: 1fr 240px 160px;
@@ -572,6 +572,10 @@ a:hover {
   color: #737373;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+}
+
+.record-header.cert-header {
+  grid-template-columns: 1fr 220px 110px 110px;
 }
 
 .record-list {
@@ -589,6 +593,10 @@ a:hover {
   border-bottom: 1px solid #f5f5f5;
   font-size: 0.92rem;
   color: #262626;
+}
+
+.record-list.cert-list li {
+  grid-template-columns: 1fr 220px 110px 110px;
 }
 
 .record-list li:last-child {
@@ -617,6 +625,7 @@ a:hover {
   font-size: 0.85rem;
   text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Blog List Cards */
@@ -743,11 +752,17 @@ a:hover {
   }
   .edu-list li,
   .todo-list li,
-  .record-list li {
+  .record-list li,
+  .record-list.cert-list li {
     grid-template-columns: 1fr;
     gap: 0.25rem;
   }
   .col-date {
     text-align: left;
+  }
+  .cert-list .col-date::before {
+    content: attr(data-label) " · ";
+    color: #a3a3a3;
+    font-weight: 600;
   }
 }

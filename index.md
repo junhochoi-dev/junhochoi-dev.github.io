@@ -71,12 +71,13 @@ title: Home
 
 <div class="info-card stack-card">
 <h3 class="info-card-title">📜 Licenses &amp; Certifications</h3>
-<div class="record-header">
+<div class="record-header cert-header">
 <span>자격증</span>
 <span>발급기관</span>
 <span class="col-date">취득일자</span>
+<span class="col-date">유효일자</span>
 </div>
-<ul class="record-list">
+<ul class="record-list cert-list">
 {% for cert in p.certifications %}
 <li>
 <span class="col-name">
@@ -87,7 +88,8 @@ title: Home
 {% endif %}
 </span>
 <span class="col-issuer">{{ cert.issuer }}</span>
-<span class="col-date">{{ cert.date }}</span>
+<span class="col-date" data-label="취득일자">{{ cert.date }}</span>
+<span class="col-date" data-label="유효일자">{{ cert.expires | default: "-" }}</span>
 </li>
 {% endfor %}
 </ul>
