@@ -922,6 +922,7 @@ layout: default
   let timerInterval = null;
   const selectedByTab = {};
   const modeByPost = {};
+  const selectedSetByPost = {};
   const dumpStageByPost = {};
   const questionIndexByPost = {};
   const selectedChoiceByKey = {};
@@ -1117,6 +1118,9 @@ layout: default
     Object.keys(modeByPost).forEach(function (key) {
       delete modeByPost[key];
     });
+    Object.keys(selectedSetByPost).forEach(function (key) {
+      delete selectedSetByPost[key];
+    });
     Object.keys(dumpStageByPost).forEach(function (key) {
       delete dumpStageByPost[key];
     });
@@ -1166,8 +1170,18 @@ layout: default
       btn.className = 'vault-item-pill' + (item.id === selectedPostId ? ' active' : '');
       btn.textContent = item.title;
       btn.addEventListener('click', function () {
-        if (item.id === selectedPostId) return;
+        if (item.id === selectedPostId) {
+          if (hasExamSets(item) && selectedSetByPost[item.id]) {
+            selectedSetByPost[item.id] = null;
+            isAnswerRevealed = false;
+            render();
+          }
+          return;
+        }
         selectedPostId = item.id;
+        if (hasExamSets(item)) {
+          selectedSetByPost[item.id] = null;
+        }
         render();
       });
       itemBarEl.appendChild(btn);
@@ -1205,18 +1219,57 @@ layout: default
     itemSep.textContent = '/';
     breadcrumbEl.appendChild(itemSep);
 
+    const activeSet = getActiveExamSet(currentItem);
+    const currentMode = modeByPost[currentItem.id] || (getTotalQuestions(currentItem) > 0 ? 'dump' : 'core');
+    const inSetView = !!(activeSet && currentMode === 'dump');
+
     const cur = document.createElement('span');
-    cur.className = 'vault-crumb-current';
+    cur.className = inSetView ? 'vault-crumb-btn' : 'vault-crumb-current';
     cur.textContent = currentItem.title;
+    if (inSetView) {
+      cur.addEventListener('click', function () {
+        selectedSetByPost[currentItem.id] = null;
+        isAnswerRevealed = false;
+        render();
+      });
+    }
     breadcrumbEl.appendChild(cur);
+
+    if (inSetView) {
+      const setSep = document.createElement('span');
+      setSep.textContent = '/';
+      breadcrumbEl.appendChild(setSep);
+
+      const setCur = document.createElement('span');
+      setCur.className = 'vault-crumb-current';
+      setCur.textContent = activeSet.title;
+      breadcrumbEl.appendChild(setCur);
+    }
+  }
+
+  function hasExamSets(post) {
+    return !!(post && Array.isArray(post.sets) && post.sets.length > 0);
+  }
+
+  function getActiveExamSet(post) {
+    if (!hasExamSets(post)) return null;
+    const setId = selectedSetByPost[post.id];
+    if (!setId) return null;
+    return post.sets.find(function (s) { return s.id === setId; }) || null;
   }
 
   function getTotalQuestions(post) {
+    if (!post) return 0;
+    if (hasExamSets(post)) {
+      return post.sets.reduce(function (sum, s) {
+        return sum + getTotalQuestions(s);
+      }, 0);
+    }
     if (Array.isArray(post.questions)) return post.questions.length;
     return post.questionCount || 0;
   }
 
-  function renderDumpPicker(post, container, total) {
+  function renderExamSetPicker(post, container) {
     const bar = document.createElement('div');
     bar.className = 'vault-picker-bar';
 
@@ -1242,7 +1295,103 @@ layout: default
 
     const countEl = document.createElement('div');
     countEl.className = 'vault-picker-count';
-    countEl.textContent = '총 ' + total + '문제 · 풀고 싶은 문제를 선택하세요';
+    countEl.textContent = '총 ' + post.sets.length + '개 세트 (' + getTotalQuestions(post) + '문항) · 응시할 모의고사를 선택하세요';
+    leftWrap.appendChild(countEl);
+    bar.appendChild(leftWrap);
+    container.appendChild(bar);
+
+    const grid = document.createElement('div');
+    grid.className = 'vault-opic-domain-grid';
+
+    post.sets.forEach(function (setItem) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vault-opic-domain-card';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'vault-picker-card-top';
+
+      const img = document.createElement('img');
+      img.className = 'vault-picker-logo';
+      img.src = getCertExamLogo(post);
+      img.alt = setItem.title;
+      topRow.appendChild(img);
+
+      const sTitle = document.createElement('div');
+      sTitle.className = 'vault-opic-domain-title';
+      sTitle.textContent = setItem.title;
+      topRow.appendChild(sTitle);
+      btn.appendChild(topRow);
+
+      const sMeta = document.createElement('div');
+      sMeta.className = 'vault-opic-domain-meta';
+
+      const countSpan = document.createElement('span');
+      countSpan.className = 'vault-opic-domain-count';
+      countSpan.textContent = '총 ' + getTotalQuestions(setItem) + '문항';
+      sMeta.appendChild(countSpan);
+
+      if (Array.isArray(setItem.tags)) {
+        setItem.tags.slice(0, 3).forEach(function (tag) {
+          const tagSpan = document.createElement('span');
+          tagSpan.className = 'vault-tag';
+          tagSpan.textContent = '#' + tag;
+          sMeta.appendChild(tagSpan);
+        });
+      }
+
+      btn.appendChild(sMeta);
+      btn.addEventListener('click', function () {
+        selectedSetByPost[post.id] = setItem.id;
+        dumpStageByPost[setItem.id] = 'picker';
+        isAnswerRevealed = false;
+        render();
+      });
+      grid.appendChild(btn);
+    });
+
+    container.appendChild(grid);
+  }
+
+  function renderDumpPicker(post, container, total, parentPost) {
+    const rootPost = parentPost || post;
+    const bar = document.createElement('div');
+    bar.className = 'vault-picker-bar';
+
+    const leftWrap = document.createElement('div');
+    leftWrap.style.display = 'flex';
+    leftWrap.style.alignItems = 'center';
+    leftWrap.style.gap = '10px';
+    leftWrap.style.flexWrap = 'wrap';
+
+    if (parentPost) {
+      const backSetBtn = document.createElement('button');
+      backSetBtn.type = 'button';
+      backSetBtn.className = 'vault-dump-back-btn';
+      backSetBtn.textContent = '← 세트 선택';
+      backSetBtn.addEventListener('click', function () {
+        selectedSetByPost[parentPost.id] = null;
+        isAnswerRevealed = false;
+        render();
+      });
+      leftWrap.appendChild(backSetBtn);
+    } else if (isCertItem(post)) {
+      const backExamBtn = document.createElement('button');
+      backExamBtn.type = 'button';
+      backExamBtn.className = 'vault-dump-back-btn';
+      backExamBtn.textContent = '← 시험 목록';
+      backExamBtn.addEventListener('click', function () {
+        certStage = 'exams';
+        selectedPostId = null;
+        isAnswerRevealed = false;
+        render();
+      });
+      leftWrap.appendChild(backExamBtn);
+    }
+
+    const countEl = document.createElement('div');
+    countEl.className = 'vault-picker-count';
+    countEl.textContent = (parentPost ? (post.title + ' · ') : '') + '총 ' + total + '문제 · 풀고 싶은 문제를 선택하세요';
     leftWrap.appendChild(countEl);
     bar.appendChild(leftWrap);
 
@@ -1256,7 +1405,7 @@ layout: default
     gridBtn.addEventListener('click', function () {
       if (pickerLayout === 'grid') return;
       pickerLayout = 'grid';
-      renderMain(post);
+      renderMain(rootPost);
     });
 
     const listBtn = document.createElement('button');
@@ -1266,7 +1415,7 @@ layout: default
     listBtn.addEventListener('click', function () {
       if (pickerLayout === 'list') return;
       pickerLayout = 'list';
-      renderMain(post);
+      renderMain(rootPost);
     });
 
     viewBtns.appendChild(gridBtn);
@@ -1303,7 +1452,7 @@ layout: default
         questionIndexByPost[post.id] = i;
         dumpStageByPost[post.id] = 'question';
         isAnswerRevealed = false;
-        renderMain(post);
+        renderMain(rootPost);
       });
       wrap.appendChild(btn);
     }
@@ -1311,16 +1460,18 @@ layout: default
     container.appendChild(wrap);
   }
 
-  function renderDumpNav(post, container, idx, total) {
+  function renderDumpNav(post, container, idx, total, parentPost) {
+    const rootPost = parentPost || post;
+    const isOpic = isOPIcItem(rootPost);
     const nav = document.createElement('div');
     nav.className = 'vault-dump-nav';
 
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
     backBtn.className = 'vault-dump-back-btn';
-    backBtn.textContent = isOPIcItem(post) ? '← 도메인 목록' : '← 문제 목록';
+    backBtn.textContent = isOpic ? '← 도메인 목록' : '← 문제 목록';
     backBtn.addEventListener('click', function () {
-      if (isOPIcItem(post)) {
+      if (isOpic) {
         opicStage = 'domains';
         selectedPostId = null;
         isAnswerRevealed = false;
@@ -1329,7 +1480,7 @@ layout: default
       }
       dumpStageByPost[post.id] = 'picker';
       isAnswerRevealed = false;
-      renderMain(post);
+      renderMain(rootPost);
     });
     nav.appendChild(backBtn);
 
@@ -1372,7 +1523,7 @@ layout: default
         if (i === idx) return;
         questionIndexByPost[post.id] = i;
         isAnswerRevealed = false;
-        renderMain(post);
+        renderMain(rootPost);
       });
       pills.appendChild(pill);
     });
@@ -1398,7 +1549,7 @@ layout: default
         if (!isNaN(target) && target >= 1 && target <= total) {
           questionIndexByPost[post.id] = target - 1;
           isAnswerRevealed = false;
-          renderMain(post);
+          renderMain(rootPost);
         }
       });
       nav.appendChild(jumpWrap);
@@ -1407,12 +1558,13 @@ layout: default
     container.appendChild(nav);
   }
 
-  function renderDumpViewer(post, container) {
+  function renderDumpViewer(post, container, parentPost) {
+    const rootPost = parentPost || post;
     const total = getTotalQuestions(post);
-    const isOpic = isOPIcItem(post);
+    const isOpic = isOPIcItem(rootPost);
     const stage = dumpStageByPost[post.id] || (isOpic ? 'question' : 'picker');
     if (stage === 'picker') {
-      renderDumpPicker(post, container, total);
+      renderDumpPicker(post, container, total, parentPost);
       return;
     }
 
@@ -1421,7 +1573,7 @@ layout: default
     questionIndexByPost[post.id] = idx;
     const qKey = post.id + ':' + idx;
 
-    renderDumpNav(post, container, idx, total);
+    renderDumpNav(post, container, idx, total, parentPost);
 
     const q = Array.isArray(post.questions) ? post.questions[idx] : questionCache[qKey];
     if (!q) {
@@ -1431,8 +1583,8 @@ layout: default
       container.appendChild(loading);
       loadQuestion(post, idx)
         .then(function () {
-          if (selectedPostId === post.id && (questionIndexByPost[post.id] || 0) === idx) {
-            renderMain(post);
+          if (selectedPostId === rootPost.id && (questionIndexByPost[post.id] || 0) === idx) {
+            renderMain(rootPost);
           }
         })
         .catch(function (err) {
@@ -1461,7 +1613,7 @@ layout: default
         btn.innerHTML = choiceHtml;
         btn.addEventListener('click', function () {
           selectedChoiceByKey[qKey] = cIdx;
-          renderMain(post);
+          renderMain(rootPost);
         });
         li.appendChild(btn);
         list.appendChild(li);
@@ -1486,7 +1638,7 @@ layout: default
     toggleBtn.textContent = isAnswerRevealed ? '숨기기' : (isOpic ? '모범 답변 보기' : '정답·풀이 보기');
     toggleBtn.addEventListener('click', function () {
       isAnswerRevealed = !isAnswerRevealed;
-      renderMain(post);
+      renderMain(rootPost);
     });
     answerHeader.appendChild(toggleBtn);
     answerWrap.appendChild(answerHeader);
@@ -1496,7 +1648,7 @@ layout: default
     if (!isAnswerRevealed) {
       answerBox.addEventListener('click', function () {
         isAnswerRevealed = true;
-        renderMain(post);
+        renderMain(rootPost);
       });
     }
 
@@ -1554,7 +1706,7 @@ layout: default
       if (idx > 0) {
         questionIndexByPost[post.id] = idx - 1;
         isAnswerRevealed = false;
-        renderMain(post);
+        renderMain(rootPost);
       }
     });
     pager.appendChild(prevBtn);
@@ -1568,7 +1720,7 @@ layout: default
       if (idx < total - 1) {
         questionIndexByPost[post.id] = idx + 1;
         isAnswerRevealed = false;
-        renderMain(post);
+        renderMain(rootPost);
       }
     });
     pager.appendChild(nextBtn);
@@ -1641,12 +1793,23 @@ layout: default
       const dumpBtn = document.createElement('button');
       dumpBtn.type = 'button';
       dumpBtn.className = 'vault-mode-btn' + (currentMode === 'dump' ? ' active' : '');
-      dumpBtn.textContent = (isOPIcItem(post) ? '질문 연습 (' : '덤프 문제 (') + qCount + ')';
+      dumpBtn.textContent = isOPIcItem(post)
+        ? ('질문 연습 (' + qCount + ')')
+        : hasExamSets(post)
+          ? ('덤프 문제 (' + post.sets.length + '세트 · ' + qCount + ')')
+          : ('덤프 문제 (' + qCount + ')');
       dumpBtn.addEventListener('click', function () {
-        if (currentMode === 'dump') return;
+        if (currentMode === 'dump') {
+          if (hasExamSets(post) && selectedSetByPost[post.id]) {
+            selectedSetByPost[post.id] = null;
+            isAnswerRevealed = false;
+            render();
+          }
+          return;
+        }
         modeByPost[post.id] = 'dump';
         isAnswerRevealed = false;
-        renderMain(post);
+        render();
       });
 
       const coreBtn = document.createElement('button');
@@ -1656,7 +1819,7 @@ layout: default
       coreBtn.addEventListener('click', function () {
         if (currentMode === 'core') return;
         modeByPost[post.id] = 'core';
-        renderMain(post);
+        render();
       });
 
       modeTabs.appendChild(dumpBtn);
@@ -1665,7 +1828,16 @@ layout: default
     }
 
     if (hasQuestions && currentMode === 'dump') {
-      renderDumpViewer(post, body);
+      if (hasExamSets(post)) {
+        const activeSet = getActiveExamSet(post);
+        if (!activeSet) {
+          renderExamSetPicker(post, body);
+        } else {
+          renderDumpViewer(activeSet, body, post);
+        }
+      } else {
+        renderDumpViewer(post, body, null);
+      }
     } else if (hasCore && currentMode === 'core') {
       const coreWrap = document.createElement('div');
       coreWrap.innerHTML = post.coreContent;
@@ -1865,11 +2037,13 @@ layout: default
 
         const countSpan = document.createElement('span');
         countSpan.className = 'vault-opic-domain-count';
-        countSpan.textContent = '총 ' + getTotalQuestions(item) + '문항';
+        countSpan.textContent = hasExamSets(item)
+          ? (item.sets.length + '개 세트 · 총 ' + getTotalQuestions(item) + '문항')
+          : ('총 ' + getTotalQuestions(item) + '문항');
         dMeta.appendChild(countSpan);
 
         if (Array.isArray(item.tags)) {
-          item.tags.filter(function (t) { return t !== 'dump'; }).slice(0, 3).forEach(function (tag) {
+          item.tags.filter(function (t) { return String(t).toLowerCase() !== 'dump'; }).slice(0, 3).forEach(function (tag) {
             const tagSpan = document.createElement('span');
             tagSpan.className = 'vault-tag';
             tagSpan.textContent = '#' + tag;
@@ -1882,7 +2056,11 @@ layout: default
           selectedPostId = item.id;
           selectedByTab.cert = item.id;
           certStage = 'detail';
-          dumpStageByPost[item.id] = 'picker';
+          if (hasExamSets(item)) {
+            selectedSetByPost[item.id] = null;
+          } else {
+            dumpStageByPost[item.id] = 'picker';
+          }
           isAnswerRevealed = false;
           render();
         });
