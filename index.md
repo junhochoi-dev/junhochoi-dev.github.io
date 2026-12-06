@@ -74,9 +74,9 @@ title: Home
 <div class="record-header cert-header">
 <span>자격증</span>
 <span>발급기관</span>
+<span>식별번호</span>
 <span>취득일자</span>
-<span>유효일자</span>
-<span class="col-date">식별번호</span>
+<span class="col-date">유효일자</span>
 </div>
 <ul class="record-list cert-list">
 {% for cert in p.certifications %}
@@ -89,9 +89,9 @@ title: Home
 {% endif %}
 </span>
 <span class="col-issuer">{{ cert.issuer }}</span>
+<span class="col-cert-id" data-label="식별번호">{{ cert.credential_id }}</span>
 <span class="col-cert-meta" data-label="취득일자">{{ cert.date }}</span>
-<span class="col-cert-meta" data-label="유효일자">{{ cert.expires | default: "영구" }}</span>
-<span class="col-date col-cert-id" data-label="식별번호">{{ cert.credential_id }}</span>
+<span class="col-date col-cert-meta" data-label="유효일자">{{ cert.expires | default: "영구" }}</span>
 </li>
 {% endfor %}
 </ul>

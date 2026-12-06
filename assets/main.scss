@@ -575,7 +575,7 @@ a:hover {
 }
 
 .record-header.cert-header {
-  grid-template-columns: minmax(180px, 1fr) 180px 110px 90px 280px;
+  grid-template-columns: minmax(180px, 1fr) 180px 280px 110px 100px;
 }
 
 .record-list {
@@ -596,7 +596,7 @@ a:hover {
 }
 
 .record-list.cert-list li {
-  grid-template-columns: minmax(180px, 1fr) 180px 110px 90px 280px;
+  grid-template-columns: minmax(180px, 1fr) 180px 280px 110px 100px;
 }
 
 .record-list li:last-child {
