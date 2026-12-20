@@ -1,0 +1,442 @@
+---
+layout: default
+title: Home
+---
+{% assign p = site.data.profile %}
+{% assign resume = p.resume_url | default: "#" %}
+<script>document.documentElement.classList.add('js-reveal');</script>
+
+<!-- Hero -->
+<section id="about" class="hero-section">
+  <span class="hero-badge">{{ p.hero.badge }}</span>
+  <h1 class="hero-title">{{ p.hero.title }}</h1>
+  <p class="hero-subtitle">{{ p.hero.subtitle }}</p>
+  <div class="hero-actions">
+    {% for act in p.hero.actions %}
+    <a href="{{ act.url }}" class="btn-{{ act.style }}" {% if act.external %}target="_blank" rel="noopener"{% endif %}>{{ act.label }}</a>
+    {% endfor %}
+  </div>
+  <div class="hero-utils">
+    <a href="{{ resume }}" class="text-btn" {% if resume != "#" %}download{% endif %}>이력서 PDF 다운로드</a>
+    <span class="hero-utils-sep" aria-hidden="true"></span>
+    <button type="button" class="text-btn js-copy-email" data-email="{{ site.email }}">이메일 복사</button>
+  </div>
+</section>
+
+<!-- Experience Timeline -->
+<section id="experience" class="home-section reveal">
+  <div class="section-head">
+    <p class="section-eyebrow">경험</p>
+    <h2 class="section-heading">Experience</h2>
+  </div>
+  <ol class="tl">
+    {% for exp in p.experience %}
+    <li class="tl-item">
+      <div class="tl-date timeline-date">{{ exp.period }}</div>
+      <div class="tl-body">
+        {% if exp.type %}<span class="tl-type">{{ exp.type }}</span>{% endif %}
+        <h3 class="timeline-role">{{ exp.role }} · <span class="timeline-org">{{ exp.org }}</span></h3>
+        <ul class="timeline-list">
+          {% for line in exp.items %}
+          <li>{{ line }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<!-- Education & Skills -->
+<section id="education" class="home-section reveal">
+  <div class="section-head">
+    <p class="section-eyebrow">학력 · 역량</p>
+    <h2 class="section-heading">Education &amp; Skills</h2>
+  </div>
+  <div class="flat-table">
+    <div class="edu-header">
+      <span>구분</span>
+      <span>학교</span>
+      <span>학과</span>
+      <span class="col-date">기간</span>
+    </div>
+    <ul class="edu-list">
+      {% for edu in p.education %}
+      <li>
+        <span><span class="edu-badge {% if edu.primary %}edu-badge-primary{% else %}edu-badge-secondary{% endif %}">{{ edu.type }}</span></span>
+        <span class="col-school">{{ edu.school }}</span>
+        <span class="col-major">{{ edu.major }}</span>
+        <span class="col-date">{{ edu.period }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <ul class="badge-list">
+    {% for skill in p.skills %}
+    <li class="skill-pill">{{ skill }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<!-- Licenses & Certifications -->
+<section id="certifications" class="home-section reveal">
+  <div class="section-head">
+    <p class="section-eyebrow">자격증</p>
+    <h2 class="section-heading">Licenses &amp; Certifications</h2>
+  </div>
+  <div class="flat-table">
+    <div class="record-header cert-header">
+      <span>자격증</span>
+      <span>발급기관</span>
+      <span>식별번호</span>
+      <span>취득일자</span>
+      <span class="col-date">유효일자</span>
+    </div>
+    <ul class="record-list cert-list">
+      {% for cert in p.certifications %}
+      <li>
+        <span class="col-name">
+          {% if cert.url %}
+          <a href="{{ cert.url }}" target="_blank" rel="noopener">{{ cert.name }}</a>
+          {% else %}
+          {{ cert.name }}
+          {% endif %}
+        </span>
+        <span class="col-issuer">{{ cert.issuer }}</span>
+        <span class="col-cert-id" data-label="식별번호">{{ cert.credential_id }}</span>
+        <span class="col-cert-meta" data-label="취득일자">{{ cert.date }}</span>
+        <span class="col-date col-cert-meta" data-label="유효일자">{{ cert.expires | default: "영구" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<!-- Honors & Awards -->
+<section id="awards" class="home-section reveal">
+  <div class="section-head">
+    <p class="section-eyebrow">수상</p>
+    <h2 class="section-heading">Honors &amp; Awards</h2>
+  </div>
+  <div class="flat-table">
+    <div class="record-header">
+      <span>수상 내역</span>
+      <span>수여기관</span>
+      <span class="col-date">수상일자</span>
+    </div>
+    <ul class="record-list">
+      {% for award in p.awards %}
+      <li>
+        <span class="col-name">{{ award.title }}</span>
+        <span class="col-issuer">{{ award.issuer }}</span>
+        <span class="col-date">{{ award.date }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<!-- Q&A Accordion -->
+<section id="qna" class="home-section reveal">
+  <div class="section-head">
+    <p class="section-eyebrow">Q&amp;A</p>
+    <h2 class="section-heading">핵심 경험</h2>
+    <p class="section-desc">질문을 누르면 문제 상황 → 역할·행동 → 결과 순서로 펼쳐집니다.</p>
+  </div>
+  <div class="qna-list">
+    {% for q in p.qna %}
+    <details class="qna-item">
+      <summary class="qna-summary">
+        <span class="qna-text">
+          <span class="qna-question">{{ q.question }}</span>
+          <strong class="qna-headline">{{ q.headline }}</strong>
+        </span>
+        <span class="qna-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="qna-body">
+        <dl class="star">
+          <div class="star-row">
+            <dt>문제 상황</dt>
+            <dd>{{ q.situation }}</dd>
+          </div>
+          <div class="star-row">
+            <dt>역할 · 행동</dt>
+            <dd>
+              {% if q.actions %}
+              <ul class="star-actions">
+                {% for a in q.actions %}
+                <li>{{ a }}</li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </dd>
+          </div>
+          <div class="star-row star-result">
+            <dt>결과</dt>
+            <dd>{{ q.result }}</dd>
+          </div>
+        </dl>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Auto-Scrolling Life Timeline -->
+<section id="life-timeline" class="home-section reveal">
+  <div class="section-head section-head-row">
+    <div>
+      <p class="section-eyebrow">히스토리</p>
+      <h2 class="section-heading">Timeline</h2>
+      <p class="section-desc">경험 · 학력 · 자격증 · 수상을 2018년부터 현재까지 시간순으로 한눈에 볼 수 있습니다.</p>
+    </div>
+    <button type="button" class="btn-outline tl-marquee-toggle" id="tl-marquee-toggle" aria-pressed="false">일시정지</button>
+  </div>
+
+  <div class="tl-marquee" id="tl-marquee" aria-label="시간순 히스토리 타임라인">
+    <div class="tl-marquee-track" id="tl-marquee-track">
+      {% for exp in p.experience %}
+      <article class="tl-card" data-kind="exp" data-date="{{ exp.period }}">
+        <span class="tl-card-dot tl-dot-exp" aria-hidden="true"></span>
+        <div class="tl-card-meta">
+          <span class="tl-card-date">{{ exp.period }}</span>
+          <span class="tl-card-tag tl-tag-exp">{{ exp.type | default: "경험" }}</span>
+        </div>
+        <h3 class="tl-card-title">{{ exp.role }}</h3>
+        <p class="tl-card-sub">{{ exp.org }}</p>
+      </article>
+      {% endfor %}
+
+      {% for edu in p.education %}
+      <article class="tl-card" data-kind="edu" data-date="{{ edu.period }}">
+        <span class="tl-card-dot tl-dot-edu" aria-hidden="true"></span>
+        <div class="tl-card-meta">
+          <span class="tl-card-date">{{ edu.period }}</span>
+          <span class="tl-card-tag">학력</span>
+        </div>
+        <h3 class="tl-card-title">{{ edu.school }}</h3>
+        <p class="tl-card-sub">{{ edu.major }} ({{ edu.type }})</p>
+      </article>
+      {% endfor %}
+
+      {% for cert in p.certifications %}
+      <article class="tl-card" data-kind="cert" data-date="{{ cert.date }}">
+        <span class="tl-card-dot tl-dot-cert" aria-hidden="true"></span>
+        <div class="tl-card-meta">
+          <span class="tl-card-date">{{ cert.date }}</span>
+          <span class="tl-card-tag tl-tag-cert">자격증</span>
+        </div>
+        <h3 class="tl-card-title">{{ cert.name }}</h3>
+        <p class="tl-card-sub">{{ cert.issuer }}</p>
+      </article>
+      {% endfor %}
+
+      {% for award in p.awards %}
+      <article class="tl-card" data-kind="award" data-date="{{ award.date }}">
+        <span class="tl-card-dot tl-dot-award" aria-hidden="true"></span>
+        <div class="tl-card-meta">
+          <span class="tl-card-date">{{ award.date }}</span>
+          <span class="tl-card-tag tl-tag-award">수상</span>
+        </div>
+        <h3 class="tl-card-title">{{ award.title }}</h3>
+        <p class="tl-card-sub">{{ award.issuer }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="home-section reveal">
+  <div class="section-head">
+    <p class="section-eyebrow">연락처</p>
+    <h2 class="section-heading">Contact</h2>
+  </div>
+  <div class="contact-strip">
+    <span>{{ p.links_message }}</span>
+    <div class="contact-links">
+      {% for link in p.links %}
+      <a href="{{ link.url }}" {% if link.external %}target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="contact-actions">
+    <a href="{{ resume }}" class="btn-primary" {% if resume != "#" %}download{% endif %}>이력서 PDF 다운로드</a>
+    <button type="button" class="btn-secondary js-copy-email" data-email="{{ site.email }}">이메일 복사</button>
+    <span class="contact-email">{{ site.email }}</span>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  // 1) Scroll reveal
+  var revealEls = document.querySelectorAll('.reveal');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window) || reduce) {
+    revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  }
+
+  // 2) Toast
+  var toast = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+
+  // 3) Email copy
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  document.querySelectorAll('.js-copy-email').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var email = btn.getAttribute('data-email');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(email)
+          .then(function () { showToast('이메일이 복사되었습니다'); })
+          .catch(function () { showToast(fallbackCopy(email) ? '이메일이 복사되었습니다' : email); });
+      } else {
+        showToast(fallbackCopy(email) ? '이메일이 복사되었습니다' : email);
+      }
+    });
+  });
+
+  // 4) Chronological auto-scrolling timeline (past -> present, then reset)
+  var marquee = document.getElementById('tl-marquee');
+  var track = document.getElementById('tl-marquee-track');
+  var toggleBtn = document.getElementById('tl-marquee-toggle');
+  if (marquee && track) {
+    function parseStartKey(raw) {
+      var s = String(raw || '').split('-')[0].trim();
+      var m = s.match(/(\d{4})(?:\.(\d{1,2}))?(?:\.(\d{1,2}))?/);
+      if (!m) return 99999999;
+      return parseInt(m[1], 10) * 10000 + parseInt(m[2] || '1', 10) * 100 + parseInt(m[3] || '1', 10);
+    }
+    var cards = Array.prototype.slice.call(track.querySelectorAll('.tl-card'));
+    cards.sort(function (a, b) {
+      return parseStartKey(a.getAttribute('data-date')) - parseStartKey(b.getAttribute('data-date'));
+    });
+    cards.forEach(function (c) { track.appendChild(c); });
+
+    var pausedByUser = reduce;
+    var pausedByHover = false;
+    var isDragging = false;
+    var dragStartX = 0;
+    var dragStartScroll = 0;
+    var waitingReset = false;
+    var pos = 0;
+    var lastTime = null;
+    var speed = 78; // px/sec
+
+    function updateToggleUI() {
+      if (!toggleBtn) return;
+      toggleBtn.textContent = pausedByUser ? '재생' : '일시정지';
+      toggleBtn.setAttribute('aria-pressed', String(pausedByUser));
+    }
+    updateToggleUI();
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        pausedByUser = !pausedByUser;
+        lastTime = null;
+        updateToggleUI();
+      });
+    }
+
+    // Hover pause
+    marquee.addEventListener('mouseenter', function () { pausedByHover = true; });
+    marquee.addEventListener('mouseleave', function () {
+      pausedByHover = false;
+      isDragging = false;
+      marquee.classList.remove('is-dragging');
+      lastTime = null;
+    });
+
+    // Click-and-drag mouse panning
+    marquee.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      isDragging = true;
+      pausedByHover = true;
+      dragStartX = e.pageX;
+      dragStartScroll = marquee.scrollLeft;
+      marquee.classList.add('is-dragging');
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!isDragging) return;
+      e.preventDefault();
+      var dx = e.pageX - dragStartX;
+      marquee.scrollLeft = dragStartScroll - dx;
+      pos = marquee.scrollLeft;
+    });
+    window.addEventListener('mouseup', function () {
+      if (!isDragging) return;
+      isDragging = false;
+      pos = marquee.scrollLeft;
+      marquee.classList.remove('is-dragging');
+      lastTime = null;
+    });
+
+    // Mouse wheel horizontal scrolling
+    marquee.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        marquee.scrollLeft += e.deltaY;
+        pos = marquee.scrollLeft;
+      }
+    }, { passive: false });
+
+    marquee.addEventListener('scroll', function () {
+      if (pausedByHover || pausedByUser || isDragging) pos = marquee.scrollLeft;
+    }, { passive: true });
+
+    function step(ts) {
+      if (lastTime === null) lastTime = ts;
+      var dt = Math.min((ts - lastTime) / 1000, 0.1);
+      lastTime = ts;
+      var maxScroll = marquee.scrollWidth - marquee.clientWidth;
+
+      if (!pausedByUser && !pausedByHover && !waitingReset && maxScroll > 0) {
+        pos += speed * dt;
+        if (pos >= maxScroll) {
+          marquee.scrollLeft = maxScroll;
+          waitingReset = true;
+          setTimeout(function () {
+            pos = 0;
+            marquee.scrollTo({ left: 0, behavior: 'auto' });
+            waitingReset = false;
+            lastTime = null;
+          }, 1200);
+        } else {
+          marquee.scrollLeft = pos;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+})();
+</script>

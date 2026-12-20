@@ -8,7 +8,7 @@ url: "https://junhochoi-dev.github.io"
 github_username: junhochoi-dev
 
 header_pages:
-  - index.md
+  - index.html
   - blog.md
   - projects.md
   - toy.md
