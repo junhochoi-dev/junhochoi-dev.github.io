@@ -32,7 +32,10 @@ title: Home
   <ol class="tl">
     {% for exp in p.experience %}
     <li class="tl-item">
-      <div class="tl-date timeline-date">{{ exp.period }}</div>
+      <div class="tl-date timeline-date">
+        <span class="tl-period">{{ exp.period }}</span>
+        <span class="tl-duration" data-period="{{ exp.period }}"></span>
+      </div>
       <div class="tl-body">
         {% if exp.type %}<span class="tl-type">{{ exp.type }}</span>{% endif %}
         <h3 class="timeline-role">{{ exp.role }} · <span class="timeline-org">{{ exp.org }}</span></h3>
@@ -47,11 +50,11 @@ title: Home
   </ol>
 </section>
 
-<!-- Education & Skills -->
+<!-- Education -->
 <section id="education" class="home-section reveal">
   <div class="section-head">
-    <p class="section-eyebrow">학력 · 역량</p>
-    <h2 class="section-heading">Education &amp; Skills</h2>
+    <p class="section-eyebrow">학력</p>
+    <h2 class="section-heading">Education</h2>
   </div>
   <div class="flat-table">
     <div class="edu-header">
@@ -71,7 +74,15 @@ title: Home
       {% endfor %}
     </ul>
   </div>
-  <ul class="badge-list">
+</section>
+
+<!-- Skills -->
+<section id="skills" class="home-section reveal">
+  <div class="section-head">
+    <p class="section-eyebrow">역량</p>
+    <h2 class="section-heading">Skills</h2>
+  </div>
+  <ul class="badge-list" style="margin-top: 0;">
     {% for skill in p.skills %}
     <li class="skill-pill">{{ skill }}</li>
     {% endfor %}
@@ -110,6 +121,16 @@ title: Home
       {% endfor %}
     </ul>
   </div>
+  <div class="doc-gallery" aria-label="자격증 이미지">
+    {% for cert in p.certifications %}
+    {% if cert.image %}
+    <button type="button" class="doc-thumb js-lightbox" data-src="{{ cert.image | relative_url }}" data-caption="{{ cert.name | escape }}">
+      <img src="{{ cert.image | relative_url }}" alt="{{ cert.name | escape }}" loading="lazy" decoding="async">
+      <span class="doc-thumb-label">{{ cert.name }}</span>
+    </button>
+    {% endif %}
+    {% endfor %}
+  </div>
 </section>
 
 <!-- Honors & Awards -->
@@ -133,6 +154,23 @@ title: Home
       </li>
       {% endfor %}
     </ul>
+  </div>
+  <div class="doc-gallery" aria-label="상장 이미지">
+    {% for award in p.awards %}
+    {% if award.images %}
+    {% for img in award.images %}
+    <button type="button" class="doc-thumb js-lightbox" data-src="{{ img.src | relative_url }}" data-caption="{{ img.label | escape }}">
+      <img src="{{ img.src | relative_url }}" alt="{{ img.label | escape }}" loading="lazy" decoding="async">
+      <span class="doc-thumb-label">{{ img.label }}</span>
+    </button>
+    {% endfor %}
+    {% elsif award.image %}
+    <button type="button" class="doc-thumb js-lightbox" data-src="{{ award.image | relative_url }}" data-caption="{{ award.title | escape }}">
+      <img src="{{ award.image | relative_url }}" alt="{{ award.title | escape }}" loading="lazy" decoding="async">
+      <span class="doc-thumb-label">{{ award.title }}</span>
+    </button>
+    {% endif %}
+    {% endfor %}
   </div>
 </section>
 
@@ -269,6 +307,14 @@ title: Home
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="이미지 확대 보기">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="닫기">×</button>
+  <figure class="lightbox-figure">
+    <img id="lightbox-img" src="" alt="">
+    <figcaption id="lightbox-caption"></figcaption>
+  </figure>
+</div>
+
 <script>
 (function () {
   // 1) Scroll reveal
@@ -325,7 +371,54 @@ title: Home
     });
   });
 
-  // 4) Chronological auto-scrolling timeline (past -> present, then reset)
+  // 4) Experience duration calculation (years / months)
+  function formatDuration(months) {
+    if (!months || months <= 0) return '';
+    var y = Math.floor(months / 12);
+    var m = months % 12;
+    if (y > 0 && m > 0) return y + '년 ' + m + '개월';
+    if (y > 0) return y + '년';
+    return m + '개월';
+  }
+  function calcMonths(periodStr) {
+    if (!periodStr) return 0;
+    var now = new Date();
+    var nowY = now.getFullYear();
+    var nowM = now.getMonth() + 1;
+    var s = String(periodStr).trim();
+    if (s.indexOf(',') !== -1) {
+      var total = 0;
+      s.split(',').forEach(function (part) { total += calcMonths(part.trim()); });
+      return total;
+    }
+    var range = s.split('-');
+    var startMatch = range[0].trim().match(/^(\d{4})(?:\.(\d{1,2}))?$/);
+    if (!startMatch) return 0;
+    var sy = parseInt(startMatch[1], 10);
+    var hasStartM = !!startMatch[2];
+    var sm = hasStartM ? parseInt(startMatch[2], 10) : 1;
+    if (range.length === 1) {
+      return hasStartM ? 1 : 12;
+    }
+    var endRaw = range[1].trim();
+    var ey, em;
+    if (/현재|present|now/i.test(endRaw)) {
+      ey = nowY;
+      em = nowM;
+    } else {
+      var endMatch = endRaw.match(/^(\d{4})(?:\.(\d{1,2}))?$/);
+      if (!endMatch) return 0;
+      ey = parseInt(endMatch[1], 10);
+      em = endMatch[2] ? parseInt(endMatch[2], 10) : 12;
+    }
+    return (ey - sy) * 12 + (em - sm) + 1;
+  }
+  document.querySelectorAll('.tl-duration[data-period]').forEach(function (el) {
+    var txt = formatDuration(calcMonths(el.getAttribute('data-period')));
+    if (txt) el.textContent = txt;
+  });
+
+  // 5) Chronological auto-scrolling timeline (past -> present, then reset)
   var marquee = document.getElementById('tl-marquee');
   var track = document.getElementById('tl-marquee-track');
   var toggleBtn = document.getElementById('tl-marquee-toggle');
@@ -438,5 +531,36 @@ title: Home
     }
     requestAnimationFrame(step);
   }
+
+  // 6) Lightbox for cert / award images
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  var lbCap = document.getElementById('lightbox-caption');
+  var lbClose = document.getElementById('lightbox-close');
+  function closeLightbox() {
+    if (!lb) return;
+    lb.hidden = true;
+    lbImg.src = '';
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.js-lightbox').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!lb) return;
+      lbImg.src = btn.getAttribute('data-src');
+      lbImg.alt = btn.getAttribute('data-caption') || '';
+      lbCap.textContent = btn.getAttribute('data-caption') || '';
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  if (lbClose) lbClose.addEventListener('click', closeLightbox);
+  if (lb) {
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb) closeLightbox();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
 })();
 </script>
