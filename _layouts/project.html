@@ -1,0 +1,53 @@
+---
+layout: default
+---
+
+<article class="project-detail">
+  <a href="{{ '/projects/' | relative_url }}" class="project-back-link">← Projects</a>
+
+  <header class="project-detail-header">
+    <div class="project-detail-meta">
+      {% if page.period %}
+      <span class="timeline-date">{{ page.period }}</span>
+      {% endif %}
+      {% if page.org %}
+      <span class="project-detail-sep">·</span>
+      <span class="timeline-org">{{ page.org }}</span>
+      {% endif %}
+    </div>
+
+    <h1 class="project-detail-title">{{ page.title | escape }}</h1>
+
+    {% if page.role %}
+    <div class="project-detail-role">Role · {{ page.role | escape }}</div>
+    {% endif %}
+
+    {% if page.summary %}
+    <p class="project-detail-summary">{{ page.summary | escape }}</p>
+    {% endif %}
+
+    {% if page.tags and page.tags.size > 0 %}
+    <ul class="badge-list">
+      {% for tag in page.tags %}
+      <li class="skill-pill">{{ tag }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if page.links and page.links.size > 0 %}
+    <div class="project-detail-links">
+      {% for link in page.links %}
+      <a href="{{ link.url }}" target="_blank" rel="noopener" class="project-ext-link">{{ link.label }} ↗</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </header>
+
+  <div class="project-content">
+    {{ content }}
+  </div>
+
+  <footer class="project-detail-footer">
+    <a href="{{ '/projects/' | relative_url }}" class="btn-secondary">← 프로젝트 목록으로</a>
+  </footer>
+</article>
