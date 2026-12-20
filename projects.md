@@ -11,21 +11,22 @@ permalink: /projects/
 
 {% assign sorted_projects = site.projects | sort: "order" %}
 {% if sorted_projects and sorted_projects.size > 0 %}
-<div class="timeline">
+<nav class="project-toc" aria-label="프로젝트 바로가기">
 {% for proj in sorted_projects %}
-<a href="{{ proj.url | relative_url }}" class="timeline-item project-card">
+<a href="#{{ proj.slug }}" class="project-toc-chip">{{ proj.title }}</a>
+{% endfor %}
+</nav>
+
+<div class="project-feed">
+{% for proj in sorted_projects %}
+<article id="{{ proj.slug }}" class="timeline-item project-entry">
+<header class="project-entry-header">
 <div class="timeline-header">
-<h2 class="timeline-role">{{ proj.title }}</h2>
+<h2 class="project-entry-title">{{ proj.title }}</h2>
 <span class="timeline-date">{{ proj.period }}</span>
 </div>
 <div class="timeline-org">{{ proj.org }}{% if proj.role %} · {{ proj.role }}{% endif %}</div>
-{% if proj.highlights and proj.highlights.size > 0 %}
-<ul class="timeline-list">
-{% for b in proj.highlights %}
-<li>{{ b }}</li>
-{% endfor %}
-</ul>
-{% elsif proj.summary %}
+{% if proj.summary %}
 <p class="project-card-summary">{{ proj.summary }}</p>
 {% endif %}
 {% if proj.tags and proj.tags.size > 0 %}
@@ -35,8 +36,19 @@ permalink: /projects/
 {% endfor %}
 </ul>
 {% endif %}
-<span class="card-link-label">상세 보기 →</span>
-</a>
+{% if proj.links and proj.links.size > 0 %}
+<div class="project-detail-links">
+{% for link in proj.links %}
+<a href="{{ link.url }}" target="_blank" rel="noopener" class="project-ext-link">{{ link.label }} ↗</a>
+{% endfor %}
+</div>
+{% endif %}
+</header>
+
+<div class="project-content project-entry-body">
+{{ proj.content | markdownify }}
+</div>
+</article>
 {% endfor %}
 </div>
 {% else %}

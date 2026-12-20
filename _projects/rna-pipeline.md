@@ -1,5 +1,4 @@
 ---
-layout: project
 title: "RNA Sequence Data Pipeline & 유전체 발현 연구"
 org: "AI Bioinformatics Computational Biology Lab"
 period: "2021.09 - 2022.12"

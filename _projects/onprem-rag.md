@@ -1,5 +1,4 @@
 ---
-layout: project
 title: "On-premise OpenSource LLM RAG & ChatBot System"
 org: "에스코어 (S-Core) · 기술혁신TF"
 period: "2024.08 - 2024.10"

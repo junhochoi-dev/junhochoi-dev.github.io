@@ -1,5 +1,4 @@
 ---
-layout: project
 title: "Samsung Cloud Platform (SCP) Observability & Multi-Agent System"
 org: "에스코어 (S-Core) · 클라우드플랫폼그룹"
 period: "2024.10 - 현재"
