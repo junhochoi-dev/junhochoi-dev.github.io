@@ -298,6 +298,7 @@ button {
 #metrics,
 #principles,
 #experience,
+#projects,
 #qna,
 #contact {
   scroll-margin-top: 72px;
@@ -512,6 +513,36 @@ a.info-card:hover,
   font-size: 0.94rem;
   line-height: 1.7;
   color: $c-text-mid;
+}
+
+.project-home-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-home-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $c-text-sub;
+}
+
+.project-home-period {
+  color: $c-point;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-home-card .info-card-title {
+  margin-bottom: 0.5rem;
+}
+
+.project-home-card .badge-list {
+  margin-top: auto;
+  padding-top: 1rem;
 }
 
 /* Tech Stack */
