@@ -1,7 +1,7 @@
 hero:
   badge: "SRE in Samsung Cloud Platform (SCP) @S-Core"
   title: "안녕하세요, 최준호(Junho Choi)입니다."
-  subtitle: >-
+  subtitle: |
     클라우드 플랫폼 인프라·Observability와 Generative AI / Multi-Agent 시스템을 구축하는 엔지니어입니다.
     안정적인 시스템 운영과 문제 해결 과정, 그리고 배운 기술들을 이곳에 기록합니다.
   actions:
@@ -137,13 +137,13 @@ certifications:
     credential_id: "LMS-2303-006383"
     image: "/assets/certs/linux-master-2.webp"
   - name: "삼성SW역량테스트 Professional (B)등급"
-    issuer: "Samsung Electronics"
+    issuer: "삼성전자"
     date: "2023.09.23"
     expires: "영구"
     credential_id: "cjh970422@gmail.com"
     image: "/assets/certs/samsung-sw-b.webp"
   - name: "삼성SW역량테스트 모의 Advanced Plus (A+)등급"
-    issuer: "Samsung Electronics"
+    issuer: "삼성전자"
     date: "2023.08.28"
     expires: "영구"
     credential_id: "cjh970422@gmail.com"

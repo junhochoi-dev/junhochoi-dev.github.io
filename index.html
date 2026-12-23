@@ -10,7 +10,7 @@ title: Home
 <section id="about" class="hero-section">
   <span class="hero-badge">{{ p.hero.badge }}</span>
   <h1 class="hero-title">{{ p.hero.title }}</h1>
-  <p class="hero-subtitle">{{ p.hero.subtitle }}</p>
+  <p class="hero-subtitle">{{ p.hero.subtitle | newline_to_br }}</p>
   <div class="hero-actions">
     {% for act in p.hero.actions %}
     <a href="{{ act.url }}" class="btn-{{ act.style }}" {% if act.external %}target="_blank" rel="noopener"{% endif %}>{{ act.label }}</a>
