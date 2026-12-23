@@ -59,9 +59,15 @@ title: Home
       <p class="section-eyebrow">프로젝트</p>
       <h2 class="section-heading">Projects</h2>
     </div>
-    <a href="{{ '/projects/' | relative_url }}" class="btn-outline tl-marquee-toggle">전체 보기 →</a>
+    <div class="proj-head-actions">
+      <div class="proj-nav-group" aria-label="프로젝트 목록 이동">
+        <button type="button" class="btn-outline proj-nav-btn" id="proj-prev" aria-label="이전 프로젝트">‹</button>
+        <button type="button" class="btn-outline proj-nav-btn" id="proj-next" aria-label="다음 프로젝트">›</button>
+      </div>
+      <a href="{{ '/projects/' | relative_url }}" class="btn-outline tl-marquee-toggle">전체 보기 →</a>
+    </div>
   </div>
-  <div class="two-col-grid" style="margin-bottom: 0;">
+  <div class="proj-carousel" id="proj-carousel" tabindex="0" aria-label="프로젝트 가로 목록">
     {% for proj in sorted_projects %}
     <a href="{{ '/projects/' | relative_url }}#{{ proj.slug }}" class="info-card project-home-card">
       <div class="project-home-meta">
@@ -567,7 +573,29 @@ title: Home
     requestAnimationFrame(step);
   }
 
-  // 6) Lightbox for cert / award images
+  // 6) Projects horizontal carousel controls
+  var projCarousel = document.getElementById('proj-carousel');
+  var projPrev = document.getElementById('proj-prev');
+  var projNext = document.getElementById('proj-next');
+  if (projCarousel && projPrev && projNext) {
+    function updateProjNav() {
+      var maxScroll = projCarousel.scrollWidth - projCarousel.clientWidth;
+      projPrev.disabled = projCarousel.scrollLeft <= 2;
+      projNext.disabled = maxScroll <= 2 || projCarousel.scrollLeft >= maxScroll - 2;
+    }
+    function scrollProjBy(dir) {
+      var card = projCarousel.querySelector('.project-home-card');
+      var step = card ? card.offsetWidth + 16 : 360;
+      projCarousel.scrollBy({ left: dir * step, behavior: 'smooth' });
+    }
+    projPrev.addEventListener('click', function () { scrollProjBy(-1); });
+    projNext.addEventListener('click', function () { scrollProjBy(1); });
+    projCarousel.addEventListener('scroll', updateProjNav, { passive: true });
+    window.addEventListener('resize', updateProjNav);
+    updateProjNav();
+  }
+
+  // 7) Lightbox for cert / award images
   var lb = document.getElementById('lightbox');
   var lbImg = document.getElementById('lightbox-img');
   var lbCap = document.getElementById('lightbox-caption');
