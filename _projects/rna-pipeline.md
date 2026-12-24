@@ -1,6 +1,6 @@
 ---
 title: "RNA Sequence Data Pipeline & 유전체 발현 연구"
-org: "AI Bioinformatics Computational Biology Lab"
+org: "고려대학교 세종캠퍼스 · AI Bioinformatics Computational Biology Lab"
 period: "2021.09 - 2022.12"
 order: 3
 summary: "RNA Sequence Data Pipeline 구축 및 SARS-CoV-2 전사체 빅데이터 기반 유전체 발현·딥러닝 초고차원 연관 분석 연구"
