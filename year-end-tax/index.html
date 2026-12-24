@@ -27,7 +27,7 @@
       <div class="eyebrow">2026년 귀속 세법 기준 · 모의 계산</div>
       <h1 class="page-title">연말정산 환급액 시뮬레이터</h1>
       <p class="page-desc">
-        입력한 금액은 <strong>브라우저 내에서만 계산</strong>되며 외부로 전송되지 않습니다. 모든 입력 단위는 <strong>만원</strong>입니다.
+        입력한 금액은 <strong>브라우저 내에서만 계산</strong>되며 외부로 전송되지 않습니다. 급여·세액·4대보험은 <strong>원</strong> 단위, 카드·기타 공제는 <strong>만원</strong> 단위입니다.
       </p>
     </section>
 
@@ -51,10 +51,10 @@
               <h2 class="card-title">급여 및 기납부세액</h2>
             </div>
             <div class="preset-group" aria-label="연봉 빠른 선택">
-              <button type="button" class="preset-btn" data-salary="3500">3,500만</button>
-              <button type="button" class="preset-btn" data-salary="5000">5,000만</button>
-              <button type="button" class="preset-btn" data-salary="7000">7,000만</button>
-              <button type="button" class="preset-btn" data-salary="10000">1억</button>
+              <button type="button" class="preset-btn" data-salary="35000000">3,500만</button>
+              <button type="button" class="preset-btn" data-salary="50000000">5,000만</button>
+              <button type="button" class="preset-btn" data-salary="70000000">7,000만</button>
+              <button type="button" class="preset-btn" data-salary="100000000">1억</button>
             </div>
           </div>
 
@@ -62,10 +62,10 @@
             <div class="field">
               <label for="gross-salary" class="field-label">총급여 (비과세 제외 연봉)</label>
               <div class="input-wrap">
-                <input type="text" inputmode="numeric" id="gross-salary" class="num-input" value="5,000" />
-                <span class="unit">만원</span>
+                <input type="text" inputmode="numeric" id="gross-salary" class="num-input" value="50,000,000" />
+                <span class="unit">원</span>
               </div>
-              <span class="field-hint">식대(월 20만원) 등 비과세 소득을 제외한 연간 급여 총액</span>
+              <span class="field-hint">식대(월 20만원) 등 비과세 소득을 제외한 연간 급여 총액 (1원 단위 입력)</span>
             </div>
 
             <div class="field">
@@ -78,7 +78,7 @@
               </div>
               <div class="input-wrap">
                 <input type="text" inputmode="numeric" id="prepaid-tax" class="num-input" value="0" disabled />
-                <span class="unit">만원</span>
+                <span class="unit">원</span>
               </div>
               <span class="field-hint" id="prepaid-hint">부양가족 수와 총급여 기준 원천징수 추정액이 자동 반영됩니다.</span>
             </div>
@@ -130,7 +130,7 @@
               <label for="pension-paid" class="field-label">국민연금 보험료 (연간)</label>
               <div class="input-wrap">
                 <input type="text" inputmode="numeric" id="pension-paid" class="num-input" value="0" disabled />
-                <span class="unit">만원</span>
+                <span class="unit">원</span>
               </div>
             </div>
 
@@ -138,7 +138,7 @@
               <label for="health-emp-paid" class="field-label">건강·고용보험료 (연간)</label>
               <div class="input-wrap">
                 <input type="text" inputmode="numeric" id="health-emp-paid" class="num-input" value="0" disabled />
-                <span class="unit">만원</span>
+                <span class="unit">원</span>
               </div>
             </div>
           </div>

@@ -1,19 +1,20 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'yet_sim_v1';
+  const STORAGE_KEY = 'yet_sim_v2';
+  const LEGACY_STORAGE_KEY = 'yet_sim_v1';
   const MANWON = 10_000;
 
   const DEFAULT_STATE = {
-    grossSalaryMan: 5000,
+    grossSalary: 50_000_000,
     autoPrepaid: true,
-    prepaidTaxMan: 0,
+    prepaidTax: 0,
     dependents: 1,
     children: 0,
     isNewlyMarried: false,
     autoSocial: true,
-    pensionPaidMan: 0,
-    healthEmpPaidMan: 0,
+    pensionPaid: 0,
+    healthEmpPaid: 0,
     cardCreditMan: 1200,
     cardDebitMan: 600,
     cardCultureMan: 0,
@@ -72,11 +73,14 @@
     btnReset: document.getElementById('btn-reset')
   };
 
+  const WON_INPUT_MAP = [
+    ['grossSalary', 'grossSalary'],
+    ['prepaidTax', 'prepaidTax'],
+    ['pensionPaid', 'pensionPaid'],
+    ['healthEmpPaid', 'healthEmpPaid']
+  ];
+
   const MAN_INPUT_MAP = [
-    ['grossSalary', 'grossSalaryMan'],
-    ['prepaidTax', 'prepaidTaxMan'],
-    ['pensionPaid', 'pensionPaidMan'],
-    ['healthEmpPaid', 'healthEmpPaidMan'],
     ['cardCredit', 'cardCreditMan'],
     ['cardDebit', 'cardDebitMan'],
     ['cardCulture', 'cardCultureMan'],
@@ -92,13 +96,28 @@
     ['hometownDonation', 'hometownDonationMan']
   ];
 
+  const ALL_INPUT_MAP = [...WON_INPUT_MAP, ...MAN_INPUT_MAP];
+
   let state = loadState();
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULT_STATE };
-      return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        return {
+          ...DEFAULT_STATE,
+          ...legacy,
+          grossSalary: (legacy.grossSalaryMan ?? 5000) * MANWON,
+          prepaidTax: (legacy.prepaidTaxMan ?? 0) * MANWON,
+          pensionPaid: (legacy.pensionPaidMan ?? 0) * MANWON,
+          healthEmpPaid: (legacy.healthEmpPaidMan ?? 0) * MANWON
+        };
+      }
+      return { ...DEFAULT_STATE };
     } catch {
       return { ...DEFAULT_STATE };
     }
@@ -131,7 +150,7 @@
   }
 
   function syncInputsFromState() {
-    for (const [elKey, stateKey] of MAN_INPUT_MAP) {
+    for (const [elKey, stateKey] of ALL_INPUT_MAP) {
       els[elKey].value = formatComma(state[stateKey]);
     }
     els.dependents.value = state.dependents;
@@ -151,23 +170,23 @@
   function updatePresetActive() {
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       const val = parseInt(btn.dataset.salary, 10);
-      btn.classList.toggle('active', val === state.grossSalaryMan);
+      btn.classList.toggle('active', val === state.grossSalary);
     });
   }
 
   function render() {
-    const grossSalary = state.grossSalaryMan * MANWON;
+    const grossSalary = state.grossSalary;
 
     // 자동 추정 값 UI 반영
     if (state.autoSocial) {
       const est = window.YearEndTaxEngine.estimateSocialInsurance(grossSalary);
-      els.pensionPaid.value = formatComma(Math.round(est.pension / MANWON));
-      els.healthEmpPaid.value = formatComma(Math.round(est.healthAndEmp / MANWON));
+      els.pensionPaid.value = formatComma(est.pension);
+      els.healthEmpPaid.value = formatComma(est.healthAndEmp);
     }
 
     if (state.autoPrepaid) {
       const estPrepaid = window.YearEndTaxEngine.estimatePrepaidTax(grossSalary, state.dependents);
-      els.prepaidTax.value = formatComma(Math.round(estPrepaid / MANWON));
+      els.prepaidTax.value = formatComma(estPrepaid);
       els.prepaidHint.textContent = '부양가족 수와 총급여 기준 원천징수 추정액이 자동 반영됩니다.';
     } else {
       els.prepaidHint.textContent = '원천징수영수증의 기납부세액(소득세+지방소득세)을 입력하세요.';
@@ -179,10 +198,10 @@
       children: state.children,
       isNewlyMarried: state.isNewlyMarried,
       autoSocialInsurance: state.autoSocial,
-      pensionPaid: state.pensionPaidMan * MANWON,
-      healthEmpPaid: state.healthEmpPaidMan * MANWON,
+      pensionPaid: state.pensionPaid,
+      healthEmpPaid: state.healthEmpPaid,
       autoPrepaidTax: state.autoPrepaid,
-      prepaidTax: state.prepaidTaxMan * MANWON,
+      prepaidTax: state.prepaidTax,
       cardCredit: state.cardCreditMan * MANWON,
       cardDebitCash: state.cardDebitMan * MANWON,
       cardCultureSports: state.cardCultureMan * MANWON,
@@ -300,13 +319,13 @@
   }
 
   // Event Listeners
-  for (const [elKey, stateKey] of MAN_INPUT_MAP) {
+  for (const [elKey, stateKey] of ALL_INPUT_MAP) {
     const input = els[elKey];
     input.addEventListener('input', () => {
       const num = parseNum(input.value);
       state[stateKey] = num;
       input.value = formatComma(num);
-      if (stateKey === 'grossSalaryMan') updatePresetActive();
+      if (stateKey === 'grossSalary') updatePresetActive();
       saveState();
       render();
     });
@@ -316,7 +335,7 @@
     state.autoPrepaid = els.autoPrepaid.checked;
     els.prepaidTax.disabled = state.autoPrepaid;
     if (!state.autoPrepaid) {
-      state.prepaidTaxMan = parseNum(els.prepaidTax.value);
+      state.prepaidTax = parseNum(els.prepaidTax.value);
     }
     saveState();
     render();
@@ -327,8 +346,8 @@
     els.pensionPaid.disabled = state.autoSocial;
     els.healthEmpPaid.disabled = state.autoSocial;
     if (!state.autoSocial) {
-      state.pensionPaidMan = parseNum(els.pensionPaid.value);
-      state.healthEmpPaidMan = parseNum(els.healthEmpPaid.value);
+      state.pensionPaid = parseNum(els.pensionPaid.value);
+      state.healthEmpPaid = parseNum(els.healthEmpPaid.value);
     }
     saveState();
     render();
@@ -372,8 +391,8 @@
 
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.grossSalaryMan = parseInt(btn.dataset.salary, 10);
-      els.grossSalary.value = formatComma(state.grossSalaryMan);
+      state.grossSalary = parseInt(btn.dataset.salary, 10);
+      els.grossSalary.value = formatComma(state.grossSalary);
       updatePresetActive();
       saveState();
       render();
