@@ -332,6 +332,12 @@ button {
   color: $c-text;
 }
 
+.hero-logo {
+  font-family: "Chakra Petch", $font-sans;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
 .hero-subtitle {
   max-width: 960px;
   margin: 0 0 2.25rem 0;

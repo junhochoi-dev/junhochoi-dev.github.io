@@ -9,7 +9,7 @@ title: Home
 <!-- Hero -->
 <section id="about" class="hero-section">
   <span class="hero-badge">{{ p.hero.badge }}</span>
-  <h1 class="hero-title">{{ p.hero.title }}</h1>
+  <h1 class="hero-title hero-logo">{{ site.title }}</h1>
   <p class="hero-subtitle">{{ p.hero.subtitle | newline_to_br }}</p>
   <div class="hero-actions">
     {% for act in p.hero.actions %}
