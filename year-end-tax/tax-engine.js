@@ -219,19 +219,48 @@
       ? Math.floor(Math.min(Math.max(0, input.housingSavings || 0), 3_000_000) * 0.4)
       : 0;
 
+    // 주택임차차입금(전세대출) 원리금 상환액: 무주택 세대주, 상환액 40% (청약저축과 합산 연 400만 한도)
+    const jeonseEligible = grossSalary > 0 && !!input.isHomelessHead;
+    const rawJeonseDed = jeonseEligible
+      ? Math.floor(Math.max(0, input.jeonseLoanRepay || 0) * 0.4)
+      : 0;
+    const housingTotalCap = Math.min(housingSavingsDeduction + rawJeonseDed, 4_000_000);
+    const jeonseDeduction = Math.max(0, housingTotalCap - housingSavingsDeduction);
+
+    // 장기주택저당차입금(주담대) 이자 상환액: 1주택 이하 세대주, 연 600만원(고정·비거치 등 최대 2,000만원) 한도 근사
+    const mortgageInterestDeduction = grossSalary > 0
+      ? Math.min(Math.max(0, input.mortgageInterest || 0), 20_000_000)
+      : 0;
+
     const totalIncomeDeduction =
       personalDeduction +
       pensionDeduction +
       healthEmpDeduction +
       cardResult.deduction +
-      housingSavingsDeduction;
+      housingSavingsDeduction +
+      jeonseDeduction +
+      mortgageInterestDeduction;
 
     // 3. 과세표준 및 산출세액
     const taxBase = Math.max(0, earnedIncome - totalIncomeDeduction);
     const { tax: calculatedTax, bracket } = calcCalculatedTax(taxBase);
 
+    // 중소기업 취업자 소득세 감면 (청년 90%, 고령·장애·경력단절 70%, 연 200만원 한도)
+    let smeRate = 0;
+    if (input.smeReduction === 'youth') smeRate = 0.9;
+    else if (input.smeReduction === 'general') smeRate = 0.7;
+    const smeReductionAmount =
+      smeRate > 0 && calculatedTax > 0
+        ? Math.min(2_000_000, Math.floor(calculatedTax * smeRate))
+        : 0;
+
     // 4. 세액공제 항목
-    const earnedTaxCredit = calcEarnedIncomeTaxCredit(grossSalary, calculatedTax);
+    const rawEarnedTaxCredit = calcEarnedIncomeTaxCredit(grossSalary, calculatedTax);
+    // 세액감면 적용 시 감면비율만큼 근로소득세액공제 축소
+    const earnedTaxCredit =
+      calculatedTax > 0
+        ? Math.floor(rawEarnedTaxCredit * (1 - smeReductionAmount / calculatedTax))
+        : 0;
 
     // 자녀세액공제 (2026 귀속: 9세 이상 1명 25만, 2명 55만, 3명 이상 55만 + (n-2)*40만)
     let childTaxCredit = 0;
@@ -286,6 +315,7 @@
     const appliedSpecialOrStd = usedStandardCredit ? 130_000 : specialTaxCredits;
 
     const rawTaxCredits =
+      smeReductionAmount +
       earnedTaxCredit +
       childTaxCredit +
       marriageTaxCredit +
@@ -331,11 +361,14 @@
         healthEmp: healthEmpDeduction,
         card: cardResult.deduction,
         housingSavings: housingSavingsDeduction,
+        jeonse: jeonseDeduction,
+        mortgageInterest: mortgageInterestDeduction,
         total: totalIncomeDeduction
       },
       taxBase,
       bracket,
       calculatedTax,
+      smeReductionAmount,
       taxCredits: {
         earned: earnedTaxCredit,
         child: childTaxCredit,

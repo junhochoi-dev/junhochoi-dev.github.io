@@ -9,6 +9,7 @@
     grossSalary: 50_000_000,
     autoPrepaid: true,
     prepaidTax: 0,
+    smeReduction: 'none',
     dependents: 1,
     children: 0,
     isNewlyMarried: false,
@@ -24,6 +25,8 @@
     irpMan: 0,
     monthlyRentMan: 0,
     housingSavingsMan: 0,
+    jeonseLoanMan: 0,
+    mortgageInterestMan: 0,
     insuranceMan: 0,
     medicalMan: 0,
     educationMan: 0,
@@ -36,6 +39,7 @@
     autoPrepaid: document.getElementById('auto-prepaid'),
     prepaidTax: document.getElementById('prepaid-tax'),
     prepaidHint: document.getElementById('prepaid-hint'),
+    smeReduction: document.getElementById('sme-reduction'),
     dependents: document.getElementById('dependents'),
     children: document.getElementById('children'),
     isNewlyMarried: document.getElementById('is-newly-married'),
@@ -51,6 +55,8 @@
     irp: document.getElementById('irp'),
     monthlyRent: document.getElementById('monthly-rent'),
     housingSavings: document.getElementById('housing-savings'),
+    jeonseLoan: document.getElementById('jeonse-loan'),
+    mortgageInterest: document.getElementById('mortgage-interest'),
     insurance: document.getElementById('insurance'),
     medical: document.getElementById('medical'),
     education: document.getElementById('education'),
@@ -89,6 +95,8 @@
     ['irp', 'irpMan'],
     ['monthlyRent', 'monthlyRentMan'],
     ['housingSavings', 'housingSavingsMan'],
+    ['jeonseLoan', 'jeonseLoanMan'],
+    ['mortgageInterest', 'mortgageInterestMan'],
     ['insurance', 'insuranceMan'],
     ['medical', 'medicalMan'],
     ['education', 'educationMan'],
@@ -155,6 +163,7 @@
     }
     els.dependents.value = state.dependents;
     els.children.value = state.children;
+    els.smeReduction.value = state.smeReduction;
     els.isNewlyMarried.checked = state.isNewlyMarried;
     els.autoPrepaid.checked = state.autoPrepaid;
     els.autoSocial.checked = state.autoSocial;
@@ -202,6 +211,7 @@
       healthEmpPaid: state.healthEmpPaid,
       autoPrepaidTax: state.autoPrepaid,
       prepaidTax: state.prepaidTax,
+      smeReduction: state.smeReduction,
       cardCredit: state.cardCreditMan * MANWON,
       cardDebitCash: state.cardDebitMan * MANWON,
       cardCultureSports: state.cardCultureMan * MANWON,
@@ -211,6 +221,8 @@
       irp: state.irpMan * MANWON,
       monthlyRent: state.monthlyRentMan * MANWON,
       housingSavings: state.housingSavingsMan * MANWON,
+      jeonseLoanRepay: state.jeonseLoanMan * MANWON,
+      mortgageInterest: state.mortgageInterestMan * MANWON,
       insurance: state.insuranceMan * MANWON,
       medical: state.medicalMan * MANWON,
       education: state.educationMan * MANWON,
@@ -271,12 +283,13 @@
       { label: '인적공제', val: formatWon(r.incomeDeductions.personal), cls: 'is-sub' },
       { label: '국민연금·건강·고용보험', val: formatWon(r.incomeDeductions.pension + r.incomeDeductions.healthEmp), cls: 'is-sub' },
       { label: '신용카드 등 소득공제', val: formatWon(r.incomeDeductions.card), cls: 'is-sub' },
-      { label: '주택청약저축 공제', val: formatWon(r.incomeDeductions.housingSavings), cls: 'is-sub' },
+      { label: '주택청약·전세·주담대 공제', val: formatWon(r.incomeDeductions.housingSavings + r.incomeDeductions.jeonse + r.incomeDeductions.mortgageInterest), cls: 'is-sub' },
       { label: '(=) 과세표준', val: formatWon(r.taxBase), cls: 'is-total' },
       { label: `산출세액 (${Math.round(r.bracket.rate * 100)}% 세율)`, val: formatWon(r.calculatedTax), cls: '' },
-      { label: '(-) 세액공제 합계', val: `-${formatWon(r.taxCredits.total)}`, cls: 'is-deduct' },
+      { label: '(-) 세액감면·세액공제 합계', val: `-${formatWon(r.taxCredits.total)}`, cls: 'is-deduct' },
+      { label: '중소기업 취업자 감면', val: formatWon(r.smeReductionAmount), cls: 'is-sub' },
       { label: '근로소득세액공제', val: formatWon(r.taxCredits.earned), cls: 'is-sub' },
-      { label: '자녀·결혼·연금·월세·특별공제', val: formatWon(Math.max(0, r.taxCredits.total - r.taxCredits.earned)), cls: 'is-sub' },
+      { label: '자녀·결혼·연금·월세·특별공제', val: formatWon(Math.max(0, r.taxCredits.total - r.taxCredits.earned - r.smeReductionAmount)), cls: 'is-sub' },
       { label: '(=) 결정세액 (국세+지방세 10%)', val: formatWon(r.determinedTotalTax), cls: 'is-total' }
     ];
 
@@ -361,6 +374,12 @@
 
   els.isNewlyMarried.addEventListener('change', () => {
     state.isNewlyMarried = els.isNewlyMarried.checked;
+    saveState();
+    render();
+  });
+
+  els.smeReduction.addEventListener('change', () => {
+    state.smeReduction = els.smeReduction.value;
     saveState();
     render();
   });
