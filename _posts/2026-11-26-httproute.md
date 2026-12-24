@@ -6,18 +6,18 @@ categories: [Kubernetes]
 tags: [kubernetes, gateway-api, httproute, ingress]
 ---
 
-## 1. Ingress와 Gateway API(GWAPI) 이해하기
+## 1. Ingress와 Gateway API 이해하기
 
-### Ingress란 무엇인가?
+### 1.1. Ingress란 무엇인가?
 
 Kubernetes에서 파드(Pod)는 생성·삭제될 때마다 IP가 바뀝니다. 이를 고정된 엔드포인트로 묶어주는 것이 `Service`이고, **클러스터 외부에서 들어오는 HTTP/HTTPS 요청을 도메인이나 경로(`path`)에 따라 적절한 `Service`로 연결해 주는 L7 라우팅 리소스**가 `Ingress`입니다.
 
-#### 동작 방식: 선언과 구현의 분리
+#### 1.1.1. 동작 방식: 선언과 구현의 분리
 
 - **`Ingress` 리소스**: "이 도메인/경로로 들어오면 저 서비스로 보내라"는 규칙을 적은 YAML
 - **`Ingress Controller`** *(NGINX, AWS ALB, Traefik 등)*: 클러스터 안에서 실제로 트래픽을 받아 `Ingress` 규칙대로 프록시/라우팅하는 구현체
 
-#### Ingress의 구조적 한계
+#### 1.1.2. Ingress의 구조적 한계
 
 단순한 HTTP 라우팅에는 충분했지만, 운영 환경이 복잡해지면서 3가지 한계가 드러났습니다.
 
@@ -27,11 +27,11 @@ Kubernetes에서 파드(Pod)는 생성·삭제될 때마다 IP가 바뀝니다. 
 
 ---
 
-### Gateway API(GWAPI)란 무엇인가?
+### 1.2. Gateway API란 무엇인가?
 
-**Gateway API(GWAPI)** 는 `Ingress`의 한계를 해결하기 위해 Kubernetes SIG-Network가 표준화한 **차세대 트래픽 라우팅 API**입니다.
+**Gateway API** 는 `Ingress`의 한계를 해결하기 위해 Kubernetes SIG-Network가 표준화한 **차세대 트래픽 라우팅 API**입니다.
 
-#### 핵심 설계 철학
+#### 1.2.1. 핵심 설계 철학
 
 - **CRD 기반의 확장 가능한 표준**: Kubernetes 코어 API에 종속되지 않고 CRD(Custom Resource Definition)로 제공되며, `HTTPRoute`뿐 아니라 `GRPCRoute`, `TLSRoute`, `TCPRoute`, `UDPRoute`까지 프로토콜별 리소스를 일관되게 제공합니다.
 - **어노테이션 대신 표준 스펙**: 트래픽 분할, 헤더 수정, 리다이렉트, URL 재작성 같은 고급 기능이 API 스펙 자체에 내장되어 있어 컨트롤러가 바뀌어도 YAML 이식성이 유지됩니다.
@@ -46,7 +46,7 @@ flowchart TB
     S1 --> P1["Pod"]
   end
 
-  subgraph GWAPI["Gateway API 방식 (역할 분리)"]
+  subgraph GW_API["Gateway API 방식 (역할 분리)"]
     direction LR
     GC["GatewayClass (인프라 제공자)"] -. "컨트롤러 지정" .-> GW["Gateway (클러스터 운영자)"]
     C2["Client"] --> GW
@@ -76,7 +76,7 @@ Gateway API는 관리 주체에 따라 리소스를 3단계로 명확히 나눕�
 
 각 리소스가 어떤 필드로 서로를 가리키고, 실제 클러스터에서 어떻게 연결되는지 단계별로 살펴봅니다.
 
-### ① `GatewayClass`: 사용할 컨트롤러 선언
+### 3.1. `GatewayClass`: 사용할 컨트롤러 선언
 
 클러스터에 설치된 Gateway 컨트롤러가 감시할 `controllerName`을 지정합니다.
 
@@ -89,7 +89,7 @@ spec:
   controllerName: gateway.envoyproxy.io/gatewayclass-controller
 ```
 
-### ② `Gateway`: 트래픽 진입점(리스너) 생성
+### 3.2. `Gateway`: 트래픽 진입점(리스너) 생성
 
 `spec.gatewayClassName`으로 `GatewayClass`를 참조합니다. 컨트롤러는 이 `Gateway`를 감지하면 실제로 외부 트래픽을 받을 프록시 파드(또는 클라우드 LoadBalancer)를 프로비저닝하고, `listeners`에 정의한 포트와 TLS 설정을 엽니다.
 
@@ -114,7 +114,7 @@ spec:
           from: All
 ```
 
-### ③ `HTTPRoute`: 실제 라우팅 규칙 연결
+### 3.3. `HTTPRoute`: 실제 라우팅 규칙 연결
 
 `spec.parentRefs`로 `Gateway`(`example-gateway`)의 특정 리스너(`sectionName: https`)에 붙고, `backendRefs`로 목적지 `Service`를 지정합니다.
 
@@ -158,7 +158,7 @@ spec:
           port: 80
 ```
 
-#### 위 YAML의 트래픽 처리 흐름
+#### 3.3.1. 위 YAML의 트래픽 처리 흐름
 
 ```mermaid
 flowchart LR
@@ -180,16 +180,16 @@ flowchart LR
 
 ## 4. `HTTPRoute` 핵심 기능 깊이 보기
 
-### `parentRefs`: 어디에 붙을 것인가
+### 4.1. `parentRefs`: 어디에 붙을 것인가
 
 - `name`과 `namespace`로 대상 `Gateway`를 지정합니다.
 - `sectionName`을 생략하면 해당 `Gateway`의 모든 호환 리스너에 붙고, `sectionName: https`처럼 지정하면 특정 리스너에만 바인딩됩니다.
 
-### `matches`: 요청 매칭 조건과 우선순위
+### 4.2. `matches`: 요청 매칭 조건과 우선순위
 
 단일 경로뿐 아니라 **Path + HTTP Header + Query Parameter + HTTP Method**를 조합해 매칭할 수 있습니다.
 
-#### 매칭 규칙 우선순위
+#### 4.2.1. 매칭 규칙 우선순위
 
 여러 `HTTPRoute`나 여러 `rules`가 겹칠 때는 **더 구체적인 조건이 우선**합니다.
 
@@ -197,7 +197,7 @@ flowchart LR
 2. 같은 타입이면 **경로 길이가 더 긴 쪽**이 우선합니다. (예: `/api/v2` > `/api`)
 3. 경로까지 같다면 **헤더·쿼리·메서드 조건이 더 많은 규칙**이 우선합니다.
 
-### `filters`: 어노테이션 없는 요청/응답 가공
+### 4.3. `filters`: 어노테이션 없는 요청/응답 가공
 
 기존에 컨트롤러별 어노테이션으로 처리하던 작업을 표준 필드로 선언합니다.
 
@@ -206,7 +206,7 @@ flowchart LR
 - **`URLRewrite`**: 클라이언트 URL은 유지한 채 백엔드로 넘기는 경로(`ReplacePrefixMatch`, `ReplaceFullPath`)나 호스트를 변경
 - **`RequestMirror`**: 실트래픽은 기존 서비스로 보내면서 요청 복사본을 테스트용 서비스로 비동기 미러링
 
-### `backendRefs[].weight`: 가중치 기반 트래픽 분할
+### 4.4. `backendRefs[].weight`: 가중치 기반 트래픽 분할
 
 카나리 배포나 블루/그린 전환 시 별도의 컨트롤러 전용 CR 없이 `weight` 비율만으로 트래픽을 나눌 수 있습니다. 비율의 합이 반드시 100일 필요는 없으며, 각 `weight`의 상대 비율로 분배됩니다.
 
@@ -236,7 +236,7 @@ flowchart LR
   RG -. "3. 참조 허가" .-> SVC
 ```
 
-### ① Gateway → HTTPRoute 방향 (`allowedRoutes`)
+### 5.1. Gateway → HTTPRoute 방향 (`allowedRoutes`)
 
 `Gateway` 리스너의 `allowedRoutes.namespaces.from` 설정으로 어떤 네임스페이스의 `HTTPRoute`가 이 `Gateway`에 붙을 수 있는지 통제합니다.
 
@@ -244,7 +244,7 @@ flowchart LR
 - **`All`**: 모든 네임스페이스의 `HTTPRoute` 허용
 - **`Selector`**: 특정 라벨이 붙은 네임스페이스만 허용
 
-### ② HTTPRoute → 다른 네임스페이스의 Service 방향 (`ReferenceGrant`)
+### 5.2. HTTPRoute → 다른 네임스페이스의 Service 방향 (`ReferenceGrant`)
 
 `app` 네임스페이스의 `HTTPRoute`가 `shared` 네임스페이스의 `Service`로 라우팅하려면, **대상 네임스페이스(`shared`) 안에** `ReferenceGrant`를 생성해 명시적으로 허용해야 합니다.
 
@@ -270,7 +270,7 @@ spec:
 
 ## 6. Ingress vs Gateway API 한눈에 비교 & 전환 체크포인트
 
-### 핵심 차이 요약
+### 6.1. 핵심 차이 요약
 
 | 구분 | Ingress | Gateway API (`HTTPRoute` 등) |
 | :--- | :--- | :--- |
@@ -280,13 +280,13 @@ spec:
 | **지원 프로토콜** | HTTP/HTTPS 중심 | HTTP, gRPC, TLS, TCP, UDP |
 | **크로스 네임스페이스** | 제한적 / 컨트롤러별 상이 | `allowedRoutes` + `ReferenceGrant` 표준화 |
 
-### 전환 및 디버깅 체크포인트
+### 6.2. 전환 및 디버깅 체크포인트
 
-#### 점진적 마이그레이션
+#### 6.2.1. 점진적 마이그레이션
 
 기존 `Ingress`를 한 번에 지우기보다 `Gateway`와 병행 운영하면서 서비스 단위로 `HTTPRoute`를 검증한 뒤 DNS/LB를 전환하는 방식이 안전합니다.
 
-#### 상태 확인 (`status.parents[].conditions`)
+#### 6.2.2. 상태 확인 (`status.parents[].conditions`)
 
 라우팅이 기대대로 동작하지 않을 때는 `kubectl describe httproute <이름>`으로 `status` 필드를 확인하면 원인을 바로 파악할 수 있습니다.
 
