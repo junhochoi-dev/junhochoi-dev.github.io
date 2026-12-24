@@ -440,7 +440,83 @@
     });
   });
 
+  const HELP_TEXTS = {
+    'gross-salary': '총급여에서 식대(월 20만원) 등 비과세 소득을 제외해야 과세표준이 낮아집니다. 총급여를 기준으로 근로소득공제와 카드(25%)·의료비(3%) 문턱이 결정됩니다.',
+    'prepaid-tax': '매월 급여에서 미리 원천징수된 세금(소득세+지방소득세)입니다. 기납부세액이 결정세액보다 많으면 차액만큼 환급받고, 적으면 추가 납부합니다.',
+    'sme-reduction': '중소기업 취업 청년(만 15~34세)은 소득세 90%, 고령자·장애인·경력단절여성은 70%를 연 200만원 한도로 산출세액에서 직접 감면받습니다.',
+    'dependents': '본인·배우자·부양가족 등 기본공제 대상자 1명당 연 150만원이 과세표준에서 공제됩니다. (예: 15% 세율 구간 시 1인당 약 24.7만원 절세)',
+    'children': '9~20세 자녀 수에 따라 1명 25만원, 2명 55만원, 3명 이상은 1명당 40만원씩 추가되어 산출세액에서 직접 차감됩니다.',
+    'is-newly-married': '2024~2026년 혼인신고 시 생애 1회, 본인 50만원(부부 합산 최대 100만원)을 세금에서 바로 깎아줍니다.',
+    'pension-paid': '직장인이 납부한 국민연금 보험료는 전액(100%) 과세표준에서 소득공제됩니다.',
+    'health-emp-paid': '본인이 부담한 건강보험료·장기요양보험료·고용보험료는 전액(100%) 과세표준에서 소득공제됩니다.',
+    'card-credit': '총급여의 25%를 초과한 금액부터 15%가 소득공제됩니다. 총급여 25%까지는 혜택이 좋은 신용카드를 쓰고, 초과분은 체크카드를 쓰는 것이 유리합니다.',
+    'card-debit': '총급여 25% 초과분에 대해 신용카드(15%)의 2배인 30%가 소득공제됩니다. (기본 한도 7천만 이하 300만 / 초과 250만)',
+    'card-culture': '총급여 7,000만원 이하 근로자는 도서·공연·박물관·수영장·헬스장 이용료에 대해 30% 추가 공제 한도(최대 300만)가 적용됩니다.',
+    'card-market': '전통시장·대중교통 사용액은 40% 높은 공제율과 추가 공제 한도가 적용되어 공제 한도를 채우는 데 매우 유리합니다.',
+    'is-homeless-head': '월세 세액공제, 주택청약저축, 전세대출 원리금 공제는 과세기간 종료일(12/31) 기준 무주택 세대주여야 적용됩니다.',
+    'monthly-rent': '총급여 8,000만원 이하 무주택 세대주는 연 1,000만원 한도로 17%(5,500만 이하) 또는 15%를 세금에서 직접 공제받습니다. (최대 170만원 절세)',
+    'housing-savings': '총급여 7,000만원 이하 무주택 세대주는 연 300만원 한도로 납입액의 40%(최대 120만원)를 소득공제받습니다.',
+    'jeonse-loan': '무주택 세대주가 전세자금대출 원리금을 상환하면 상환액의 40%(청약저축과 합산 연 400만원 한도)를 소득공제받습니다.',
+    'mortgage-interest': '무주택 또는 1주택 세대주가 장기주택저당차입금 이자를 상환하면 상환 조건에 따라 연 600만~2,000만원까지 이자 전액을 소득공제받습니다.',
+    'pension-saving': '연 600만원 한도로 납입액의 13.2%(총급여 5,500만 이하 16.5%, 지방세 포함)를 세금에서 바로 깎아주는 대표 절세 상품입니다.',
+    'irp': '연금저축과 합산해 연 900만원까지 13.2%~16.5%(지방세 포함) 세액공제됩니다. 연금저축 600만 + IRP 300만 조합 시 최대 148.5만원 절세됩니다.',
+    'insurance': '본인·부양가족의 보장성 보험료는 연 100만원 한도로 12%(지방세 포함 13.2%, 최대 13.2만원) 세액공제됩니다.',
+    'medical': '총급여의 3%를 초과해 지출한 의료비에 대해 15%(700만원 한도, 본인·장애인·65세 이상 한도 없음) 세액공제됩니다. 실손보험 수령액은 제외됩니다.',
+    'education': '본인 교육비는 전액, 자녀 교육비(초중고 300만·대학 900만 한도)는 15% 세액공제됩니다.',
+    'donation': '지정·법정 기부금은 1,000만원 이하 15%, 1,000만원 초과분 30%가 세액공제됩니다.',
+    'hometown-donation': '10만원까지는 지방소득세 포함 100% 전액 세액공제(+3만원 답례품)되어 사실상 10만원 내고 13만원 혜택을 받으며, 초과분은 15% 공제됩니다.'
+  };
+
+  function initHelpTooltips() {
+    for (const [id, text] of Object.entries(HELP_TEXTS)) {
+      const targetEl = document.getElementById(id);
+      if (!targetEl) continue;
+
+      let anchor = document.querySelector(`label[for="${id}"]`);
+      if (!anchor && targetEl.type === 'checkbox') {
+        anchor = targetEl.closest('label.toggle-chip');
+      }
+      if (!anchor) continue;
+
+      const wrap = document.createElement('span');
+      wrap.className = 'help-wrap';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'help-btn';
+      btn.setAttribute('aria-label', '절세 도움말');
+      btn.textContent = '?';
+
+      const popover = document.createElement('div');
+      popover.className = 'help-popover';
+      popover.setAttribute('role', 'tooltip');
+      popover.textContent = text;
+
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const wasOpen = wrap.classList.contains('is-open');
+        document.querySelectorAll('.help-wrap.is-open').forEach((el) => el.classList.remove('is-open'));
+        if (!wasOpen) wrap.classList.add('is-open');
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(popover);
+
+      if (anchor.classList.contains('toggle-chip')) {
+        anchor.parentElement.insertBefore(wrap, anchor.nextSibling);
+      } else {
+        anchor.appendChild(wrap);
+      }
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.help-wrap.is-open').forEach((el) => el.classList.remove('is-open'));
+    });
+  }
+
   // Init
+  initHelpTooltips();
   syncInputsFromState();
   render();
 })();
