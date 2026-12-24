@@ -755,6 +755,37 @@ a.info-card:hover,
   margin-top: 0.55rem;
 }
 
+.tl-depts {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.tl-dept-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+
+.tl-dept-name {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: $c-text;
+}
+
+.tl-dept-period {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $c-text-sub;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-dept .timeline-list {
+  margin-top: 0.35rem;
+}
+
 /* Generic Timeline (log daily, etc.) */
 .timeline {
   display: flex;

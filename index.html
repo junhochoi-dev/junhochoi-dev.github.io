@@ -39,11 +39,29 @@ title: Home
       <div class="tl-body">
         {% if exp.type %}<span class="tl-type">{{ exp.type }}</span>{% endif %}
         <h3 class="timeline-role">{{ exp.role }} · <span class="timeline-org">{{ exp.org }}</span></h3>
+        {% if exp.departments %}
+        <div class="tl-depts">
+          {% for dept in exp.departments %}
+          <div class="tl-dept">
+            <div class="tl-dept-head">
+              <strong class="tl-dept-name">{{ dept.name }}</strong>
+              <span class="tl-dept-period">{{ dept.period }}</span>
+            </div>
+            <ul class="timeline-list">
+              {% for line in dept.items %}
+              <li>{{ line }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endfor %}
+        </div>
+        {% elsif exp.items %}
         <ul class="timeline-list">
           {% for line in exp.items %}
           <li>{{ line }}</li>
           {% endfor %}
         </ul>
+        {% endif %}
       </div>
     </li>
     {% endfor %}
