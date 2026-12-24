@@ -334,7 +334,9 @@ button {
 
 .hero-logo {
   font-family: "Chakra Petch", $font-sans !important;
+  font-size: 4.25rem;
   font-weight: 700 !important;
+  line-height: 1.15;
   letter-spacing: 0.1em;
 }
 
@@ -2058,6 +2060,9 @@ a.info-card:hover,
   }
   .hero-title {
     font-size: 2rem;
+  }
+  .hero-logo {
+    font-size: 2.5rem;
   }
   .hero-subtitle {
     font-size: 1.02rem;
