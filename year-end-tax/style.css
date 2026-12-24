@@ -180,34 +180,6 @@ body {
   color: var(--text);
 }
 
-/* Presets & Toggles */
-.preset-group {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.preset-btn {
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg-sub);
-  color: var(--text-mid);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-  transition: all 0.15s ease;
-}
-
-.preset-btn:hover,
-.preset-btn.active {
-  border-color: var(--point);
-  background: var(--point-tint);
-  color: var(--point);
-}
-
 .toggle-chip {
   display: inline-flex;
   align-items: center;
@@ -680,6 +652,36 @@ body {
 
 .wf-row.is-deduct .wf-val {
   color: var(--point);
+}
+
+.bracket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bracket-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: var(--radius-s);
+  font-size: 12.5px;
+  color: var(--text-sub);
+  background: var(--bg-sub);
+  border: 1px solid transparent;
+}
+
+.bracket-item.is-active {
+  background: var(--point-tint);
+  border-color: #b6d4fe;
+  color: var(--point);
+  font-weight: 700;
+}
+
+.bracket-rate {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 .tips-list {

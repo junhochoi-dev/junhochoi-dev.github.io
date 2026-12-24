@@ -76,6 +76,7 @@
     mobileResultLabel: document.getElementById('mobile-result-label'),
     mobileResultValue: document.getElementById('mobile-result-value'),
     waterfallList: document.getElementById('waterfall-list'),
+    bracketList: document.getElementById('bracket-list'),
     tipsList: document.getElementById('tips-list'),
     btnReset: document.getElementById('btn-reset')
   };
@@ -178,15 +179,6 @@
       const idx = parseInt(chk.dataset.checkIdx, 10);
       chk.checked = !!(state.checklist && state.checklist[idx]);
     });
-
-    updatePresetActive();
-  }
-
-  function updatePresetActive() {
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      const val = parseInt(btn.dataset.salary, 10);
-      btn.classList.toggle('active', val === state.grossSalary);
-    });
   }
 
   function render() {
@@ -274,10 +266,32 @@
 
     els.metricDetermined.textContent = formatWon(result.determinedTotalTax);
     els.metricPrepaid.textContent = formatWon(result.prepaidTotalTax);
-    els.metricBracket.textContent = grossSalary > 0 ? `${Math.round(result.bracket.rate * 100)}% 구간` : '-';
+    els.metricBracket.textContent = grossSalary > 0 ? result.bracket.label : '-';
 
+    renderBrackets(result);
     renderWaterfall(result);
     renderTips(result.tips);
+  }
+
+  function renderBrackets(r) {
+    els.bracketList.textContent = '';
+    const brackets = window.YearEndTaxEngine.TAX_BRACKETS;
+    for (const b of brackets) {
+      const item = document.createElement('div');
+      const isActive = r.grossSalary > 0 && b.rate === r.bracket.rate;
+      item.className = `bracket-item${isActive ? ' is-active' : ''}`;
+
+      const range = document.createElement('span');
+      range.textContent = b.label.replace(/\s*\([^)]+\)/, '');
+
+      const rate = document.createElement('span');
+      rate.className = 'bracket-rate';
+      rate.textContent = `${Math.round(b.rate * 100)}%${isActive ? ' · 현재 적용' : ''}`;
+
+      item.appendChild(range);
+      item.appendChild(rate);
+      els.bracketList.appendChild(item);
+    }
   }
 
   function renderWaterfall(r) {
@@ -344,7 +358,6 @@
       const num = parseNum(input.value);
       state[stateKey] = num;
       input.value = formatComma(num);
-      if (stateKey === 'grossSalary') updatePresetActive();
       saveState();
       render();
     });
@@ -411,16 +424,6 @@
       const delta = parseInt(btn.dataset.delta, 10);
       const current = target === 'dependents' ? state.dependents : state.children;
       updateStepper(target, current + delta);
-    });
-  });
-
-  document.querySelectorAll('.preset-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.grossSalary = parseInt(btn.dataset.salary, 10);
-      els.grossSalary.value = formatComma(state.grossSalary);
-      updatePresetActive();
-      saveState();
-      render();
     });
   });
 
