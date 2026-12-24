@@ -81,15 +81,9 @@ title: Home
     </div>
     <a href="{{ '/projects/' | relative_url }}" class="btn-outline tl-marquee-toggle">전체 보기 →</a>
   </div>
-  <div class="proj-filter-bar" role="tablist" aria-label="프로젝트 분야 필터">
-    <button type="button" class="proj-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">전체</button>
-    <button type="button" class="proj-filter-btn" data-filter="cloud" role="tab" aria-selected="false">Cloud / SRE</button>
-    <button type="button" class="proj-filter-btn" data-filter="ai" role="tab" aria-selected="false">AI / LLM</button>
-    <button type="button" class="proj-filter-btn" data-filter="data" role="tab" aria-selected="false">Data / App</button>
-  </div>
-  <div class="two-col-grid" id="proj-grid" style="margin-bottom: 0;">
-    {% for proj in sorted_projects %}
-    <a href="{{ '/projects/' | relative_url }}#{{ proj.slug }}" class="info-card project-home-card" data-tags="{{ proj.tags | join: ',' | downcase }}" data-category="{{ proj.category | default: '' | downcase }}">
+  <div class="two-col-grid" style="margin-bottom: 0;">
+    {% for proj in sorted_projects limit: 4 %}
+    <a href="{{ '/projects/' | relative_url }}#{{ proj.slug }}" class="info-card project-home-card">
       <div class="project-home-meta">
         <span class="project-home-period">{{ proj.period }}</span>
         <span class="project-home-org">{{ proj.org }}</span>
@@ -593,45 +587,7 @@ title: Home
     requestAnimationFrame(step);
   }
 
-  // 6) Projects domain tab filter (2x2 grid, max 4 cards)
-  var projGrid = document.getElementById('proj-grid');
-  var projFilterBtns = document.querySelectorAll('.proj-filter-btn');
-  if (projGrid && projFilterBtns.length) {
-    var projCards = Array.prototype.slice.call(projGrid.querySelectorAll('.project-home-card'));
-    var filterMatchers = {
-      cloud: /\b(cloud|sre|observability|kubernetes|k8s|infra|devops|docker|helm|gcp|aws)\b/,
-      ai: /\b(ai|llm|rag|ragas|multi-agent|agent|deep learning|machine learning|ml)\b/,
-      data: /\b(bioinformatics|data pipeline|mobile app|research|data|app)\b/
-    };
-    function applyProjFilter(filter) {
-      var shown = 0;
-      projCards.forEach(function (card) {
-        var tags = card.getAttribute('data-tags') || '';
-        var cat = card.getAttribute('data-category') || '';
-        var match = filter === 'all' || cat === filter || (filterMatchers[filter] && filterMatchers[filter].test(tags));
-        if (match && shown < 4) {
-          card.hidden = false;
-          shown += 1;
-        } else {
-          card.hidden = true;
-        }
-      });
-    }
-    projFilterBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var filter = btn.getAttribute('data-filter');
-        projFilterBtns.forEach(function (b) {
-          var active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-selected', String(active));
-        });
-        applyProjFilter(filter);
-      });
-    });
-    applyProjFilter('all');
-  }
-
-  // 7) Lightbox for cert / award images
+  // 6) Lightbox for cert / award images
   var lb = document.getElementById('lightbox');
   var lbImg = document.getElementById('lightbox-img');
   var lbCap = document.getElementById('lightbox-caption');
