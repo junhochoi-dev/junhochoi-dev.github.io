@@ -1,6 +1,6 @@
 ---
 title: "Samsung Cloud Platform (SCP) Observability & Multi-Agent System"
-org: "에스코어 (S-Core) · 클라우드개발그룹"
+org: "에스코어 (S-Core) · 소프트웨어사업부 플랫폼개발팀 클라우드개발그룹 OBV파트"
 period: "2024.10 - 현재"
 order: 1
 summary: "Samsung Cloud Platform Observability 개발·운영 및 Reasoning Engine 기반 Multi-Agent System 설계·구축"

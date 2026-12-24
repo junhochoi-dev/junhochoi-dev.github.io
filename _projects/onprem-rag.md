@@ -1,6 +1,6 @@
 ---
 title: "On-premise OpenSource LLM RAG & ChatBot System"
-org: "에스코어 (S-Core) · 기술혁신TF"
+org: "에스코어 (S-Core) · 소프트웨어사업부 기술혁신TF"
 period: "2024.08 - 2024.10"
 order: 2
 summary: "사내 업무 효율화 ChatBot 인프라 구축·운영, On-premise OpenSource LLM 기반 RAG 고도화 및 RAGAS 성능 평가 시스템 개발"
