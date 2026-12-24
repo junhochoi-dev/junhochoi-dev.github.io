@@ -41,10 +41,10 @@ body {
 }
 
 .app-shell {
-  max-width: 1600px;
+  max-width: 1680px;
   width: 94%;
   margin: 0 auto;
-  padding: 24px 32px 80px;
+  padding: 24px 32px 96px;
 }
 
 /* Topbar */
@@ -131,7 +131,7 @@ body {
 /* Layout */
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(400px, 0.9fr);
+  grid-template-columns: minmax(0, 1fr) 420px;
   gap: 28px;
   align-items: start;
 }
@@ -140,6 +140,23 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+@media (min-width: 1280px) {
+  .input-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .input-column > .card-section:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .input-column > .card-section:last-child .form-grid.two-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .card-section {
