@@ -37,8 +37,10 @@ title: Home
         <span class="tl-duration" data-period="{{ exp.period }}"></span>
       </div>
       <div class="tl-body">
-        {% if exp.type %}<span class="tl-type">{{ exp.type }}</span>{% endif %}
-        <h3 class="timeline-role">{{ exp.role }} · <span class="timeline-org">{{ exp.org }}</span></h3>
+        <div class="tl-head">
+          {% if exp.type %}<span class="tl-type{% if exp.type == '경력' %} tl-type-career{% endif %}">{{ exp.type }}</span>{% endif %}
+          <h3 class="timeline-role">{{ exp.role }} · <span class="timeline-org">{{ exp.org }}</span></h3>
+        </div>
         {% if exp.departments %}
         <div class="tl-depts">
           {% for dept in exp.departments %}
