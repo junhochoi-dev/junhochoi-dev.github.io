@@ -37,19 +37,23 @@ Kubernetes에서 파드(Pod)는 생성·삭제될 때마다 IP가 바뀝니다. 
 - **어노테이션 대신 표준 스펙**: 트래픽 분할, 헤더 수정, 리다이렉트, URL 재작성 같은 고급 기능이 API 스펙 자체에 내장되어 있어 컨트롤러가 바뀌어도 YAML 이식성이 유지됩니다.
 - **역할 기반 리소스 분리**: 인프라 제공자, 클러스터 운영자, 애플리케이션 개발자가 각자 자기 영역의 리소스만 다룰 수 있도록 계층을 나눴습니다.
 
-```text
-[Ingress 방식]
-  하나의 Ingress 리소스 안에 LB/TLS + 라우팅 규칙 + 벤더 Annotation이 모두 혼재
+```mermaid
+flowchart TB
+  subgraph ING["기존 Ingress 방식"]
+    direction LR
+    C1["Client"] --> IC["Ingress (LB/TLS + 라우팅 + Annotation 혼재)"]
+    IC --> S1["Service"]
+    S1 --> P1["Pod"]
+  end
 
-[Gateway API 방식]
-  GatewayClass (컨트롤러 정의)
-       ▲
-    Gateway (진입점: 포트, TLS, 리스너)
-       ▲
-   HTTPRoute (라우팅 규칙: 호스트, 경로, 필터, 가중치)
-       │
-       ▼
-    Service ──▶ Pod
+  subgraph GWAPI["Gateway API 방식 (역할 분리)"]
+    direction LR
+    GC["GatewayClass (인프라 제공자)"] -. "컨트롤러 지정" .-> GW["Gateway (클러스터 운영자)"]
+    C2["Client"] --> GW
+    HR["HTTPRoute (앱 개발자)"] -- "parentRefs 연결" --> GW
+    HR -- "backendRefs 전달" --> S2["Service"]
+    S2 --> P2["Pod"]
+  end
 ```
 
 ---
@@ -156,6 +160,16 @@ spec:
 
 #### 위 YAML의 트래픽 처리 흐름
 
+```mermaid
+flowchart LR
+  Client["Client (https://api.example.com)"] --> GW["Gateway: example-gateway (infra ns, 443 TLS Terminate)"]
+  GW --> HR["HTTPRoute: app-route (app ns)"]
+  HR -- "PathPrefix: /api (weight 90)" --> V1["Service: api-v1:80"]
+  HR -- "PathPrefix: /api (weight 10)" --> V2["Service: api-v2:80"]
+  HR -- "PathPrefix: /legacy" --> RW["Filter: URLRewrite (/v2)"]
+  RW --> V2
+```
+
 1. 클라이언트가 `https://api.example.com`으로 요청을 보냅니다.
 2. `infra` 네임스페이스의 `example-gateway`(`https` 리스너, 443포트)가 TLS 종료(`Terminate`)를 수행합니다.
 3. `hostnames`가 일치하는 `app-route`가 선택되어 `rules`를 평가합니다.
@@ -201,6 +215,26 @@ spec:
 ## 5. 네임스페이스 경계 넘기: `allowedRoutes`와 `ReferenceGrant`
 
 Gateway API는 멀티 테넌트 환경의 보안을 위해 **서로 다른 네임스페이스 간의 참조를 기본적으로 제한**합니다. 양방향 모두 명시적인 허용이 있어야 연결됩니다.
+
+```mermaid
+flowchart LR
+  subgraph INFRA["infra 네임스페이스"]
+    GW["Gateway (allowedRoutes: All / Selector)"]
+  end
+
+  subgraph APP["app 네임스페이스"]
+    HR["HTTPRoute"]
+  end
+
+  subgraph SHARED["shared 네임스페이스"]
+    RG["ReferenceGrant (app -> Service 허용)"]
+    SVC["Service"]
+  end
+
+  GW -- "1. allowedRoutes로 바인딩 허용" --> HR
+  HR -- "2. backendRefs 참조" --> SVC
+  RG -. "3. 참조 허가" .-> SVC
+```
 
 ### ① Gateway → HTTPRoute 방향 (`allowedRoutes`)
 
