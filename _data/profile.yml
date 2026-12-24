@@ -37,14 +37,13 @@ experience:
       - name: "소프트웨어사업부 플랫폼개발팀 클라우드개발그룹 OBV파트"
         period: "2026.01 - 현재"
         items:
-          - "Samsung Cloud Platform(SCP) Observability 프로젝트 개발"
-          - "17개 Region 멀티클러스터 운영 및 기술지원"
+          - "17개 Region(운영계·비운영계) Compute · Hyperplane · Edge 리소스별 멀티클러스터 전환 및 SCP 클라우드 관리자용 Observability 플랫폼 고도화"
+          - "다중 클러스터 환경의 Metric·Log 수집 및 Alert 체계 운영·기술지원"
           - "Reasoning Engine 기반 Multi-Agent System 구축"
       - name: "소프트웨어사업부 클라우드사업팀 클라우드플랫폼그룹 OBV파트"
         period: "2024.10 - 2026.01"
         items:
-          - "Samsung Cloud Platform(SCP) Observability 프로젝트 개발"
-          - "17개 Region 멀티클러스터 운영 및 기술지원"
+          - "Region별 단일 클러스터(리소스 통합) 환경 기반 SCP 클라우드 관리자용 Observability 플랫폼 개발 및 운영"
       - name: "소프트웨어사업부 기술혁신TF"
         period: "2024.08 - 2024.10"
         items:
