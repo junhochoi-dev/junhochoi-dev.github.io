@@ -333,8 +333,8 @@ button {
 }
 
 .hero-logo {
-  font-family: "Chakra Petch", $font-sans;
-  font-weight: 700;
+  font-family: "Chakra Petch", $font-sans !important;
+  font-weight: 700 !important;
   letter-spacing: 0.1em;
 }
 
