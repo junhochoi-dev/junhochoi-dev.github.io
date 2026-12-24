@@ -31,7 +31,8 @@
     medicalMan: 0,
     educationMan: 0,
     donationMan: 0,
-    hometownDonationMan: 0
+    hometownDonationMan: 0,
+    checklist: [false, false, false, false]
   };
 
   const els = {
@@ -172,6 +173,11 @@
     els.prepaidTax.disabled = state.autoPrepaid;
     els.pensionPaid.disabled = state.autoSocial;
     els.healthEmpPaid.disabled = state.autoSocial;
+
+    document.querySelectorAll('.prep-check').forEach((chk) => {
+      const idx = parseInt(chk.dataset.checkIdx, 10);
+      chk.checked = !!(state.checklist && state.checklist[idx]);
+    });
 
     updatePresetActive();
   }
@@ -419,10 +425,19 @@
   });
 
   els.btnReset.addEventListener('click', () => {
-    state = { ...DEFAULT_STATE };
+    state = { ...DEFAULT_STATE, checklist: [false, false, false, false] };
     saveState();
     syncInputsFromState();
     render();
+  });
+
+  document.querySelectorAll('.prep-check').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const idx = parseInt(chk.dataset.checkIdx, 10);
+      if (!Array.isArray(state.checklist)) state.checklist = [false, false, false, false];
+      state.checklist[idx] = chk.checked;
+      saveState();
+    });
   });
 
   // Init

@@ -27,7 +27,7 @@
       <div class="eyebrow">2026년 귀속 세법 기준 · 모의 계산</div>
       <h1 class="page-title">연말정산 환급액 시뮬레이터</h1>
       <p class="page-desc">
-        입력한 금액은 <strong>브라우저 내에서만 계산</strong>되며 외부로 전송되지 않습니다. 급여·세액·4대보험은 <strong>원</strong> 단위, 카드·기타 공제는 <strong>만원</strong> 단위입니다.
+        입력한 금액과 체크 항목은 <strong>브라우저(로컬 스토리지)에 자동 저장</strong>되며 외부로 전송되지 않습니다. 급여·세액·4대보험은 <strong>원</strong> 단위, 카드·기타 공제는 <strong>만원</strong> 단위입니다.
       </p>
     </section>
 
@@ -348,28 +348,28 @@
 
           <div class="checklist-grid">
             <label class="check-card">
-              <input type="checkbox" />
+              <input type="checkbox" class="prep-check" data-check-idx="0" />
               <div>
                 <strong>홈택스 간소화 자료(PDF) &amp; 부양가족 동의</strong>
                 <span>1월 중순 오픈 후 PDF 다운로드, 배우자·부모님 자료제공동의 사전 확인</span>
               </div>
             </label>
             <label class="check-card">
-              <input type="checkbox" />
+              <input type="checkbox" class="prep-check" data-check-idx="1" />
               <div>
                 <strong>월세 세액공제 증빙 3종</strong>
                 <span>임대차계약서 사본, 주민등록등본, 월세 계좌이체 내역서(간소화 미포함 시)</span>
               </div>
             </label>
             <label class="check-card">
-              <input type="checkbox" />
+              <input type="checkbox" class="prep-check" data-check-idx="2" />
               <div>
                 <strong>안경·콘택트렌즈 &amp; 의료기기 영수증</strong>
                 <span>시력교정용 1인당 연 50만원 한도(안경원 영수증에 성명·시력교정용 명시)</span>
               </div>
             </label>
             <label class="check-card">
-              <input type="checkbox" />
+              <input type="checkbox" class="prep-check" data-check-idx="3" />
               <div>
                 <strong>중소기업 감면 · 기부금 · 교복·미취학 학원비</strong>
                 <span>간소화에 누락되기 쉬운 영수증 및 감면 신청서는 별도 발급해 회사 제출</span>
