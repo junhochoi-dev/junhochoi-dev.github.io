@@ -105,11 +105,13 @@
   }
 
   /**
-   * 5. 신용카드 등 사용금액 소득공제
+   * 5. 신용카드 등 사용금액 소득공제 (문화비·수영장·헬스장 30% 포함)
    */
-  function calcCardDeduction(grossSalary, cardCredit, cardDebitCash, cardMarketTransit) {
+  function calcCardDeduction(grossSalary, cardCredit, cardDebitCash, cardCultureSports, cardMarketTransit) {
     const threshold = Math.floor(grossSalary * 0.25);
-    const totalSpent = cardCredit + cardDebitCash + cardMarketTransit;
+    const cultureEligible = grossSalary > 0 && grossSalary <= 70_000_000;
+    const effectiveCulture = cultureEligible ? cardCultureSports : 0;
+    const totalSpent = cardCredit + cardDebitCash + cardCultureSports + cardMarketTransit;
     if (grossSalary <= 0 || totalSpent <= threshold) {
       return {
         deduction: 0,
@@ -120,7 +122,8 @@
       };
     }
 
-    // 공제율이 낮은 순서대로 최저사용금액(총급여 25%)을 채움: 신용카드(15%) -> 체크/현금(30%) -> 전통시장/대중교통(40%)
+    // 공제율이 낮은 순서대로 최저사용금액(총급여 25%)을 채움:
+    // 신용카드(15%) -> 체크/현금(30%) -> 문화비·체육시설(30%, 7천만 이하) -> 전통시장/대중교통(40%)
     let remThreshold = threshold;
 
     const usedCredit = Math.min(cardCredit, remThreshold);
@@ -130,6 +133,10 @@
     const usedDebit = Math.min(cardDebitCash, remThreshold);
     remThreshold -= usedDebit;
     const dedDebitBase = (cardDebitCash - usedDebit) * 0.30;
+
+    const usedCulture = Math.min(effectiveCulture, remThreshold);
+    remThreshold -= usedCulture;
+    const dedCultureBase = (effectiveCulture - usedCulture) * 0.30;
 
     const usedMarket = Math.min(cardMarketTransit, remThreshold);
     const dedMarketBase = (cardMarketTransit - usedMarket) * 0.40;
@@ -141,8 +148,9 @@
     const generalDed = Math.min(rawGeneral, baseLimit);
     const overflow = Math.max(0, rawGeneral - baseLimit);
 
-    // 추가한도(전통시장·대중교통)는 기본한도 초과분과 합산 반영
-    const extraDed = Math.min(dedMarketBase + Math.min(overflow, dedMarketBase), extraLimit);
+    // 추가한도(문화비·체육시설·전통시장·대중교통)
+    const extraRaw = dedCultureBase + dedMarketBase;
+    const extraDed = Math.min(extraRaw + Math.min(overflow, extraRaw), extraLimit);
     const totalDed = Math.floor(generalDed + extraDed);
 
     return {
@@ -201,6 +209,7 @@
       grossSalary,
       Math.max(0, input.cardCredit || 0),
       Math.max(0, input.cardDebitCash || 0),
+      Math.max(0, input.cardCultureSports || 0),
       Math.max(0, input.cardMarketTransit || 0)
     );
 
@@ -224,11 +233,14 @@
     // 4. 세액공제 항목
     const earnedTaxCredit = calcEarnedIncomeTaxCredit(grossSalary, calculatedTax);
 
-    // 자녀세액공제 (2025 귀속: 1명 25만, 2명 55만, 3명 이상 55만 + (n-2)*40만)
+    // 자녀세액공제 (2026 귀속: 9세 이상 1명 25만, 2명 55만, 3명 이상 55만 + (n-2)*40만)
     let childTaxCredit = 0;
     if (children === 1) childTaxCredit = 250_000;
     else if (children === 2) childTaxCredit = 550_000;
     else if (children >= 3) childTaxCredit = 550_000 + (children - 2) * 400_000;
+
+    // 결혼세액공제 (2024~2026년 혼인신고 시 본인 50만원, 생애 1회)
+    const marriageTaxCredit = grossSalary > 0 && input.isNewlyMarried ? 500_000 : 0;
 
     // 연금계좌 세액공제 (연금저축 max 600만 + IRP 합산 max 900만)
     const pensionSavingCap = Math.min(Math.max(0, input.pensionSaving || 0), 6_000_000);
@@ -254,19 +266,32 @@
     // 교육비 (15%)
     const educationCredit = Math.floor(Math.max(0, input.education || 0) * 0.15);
 
-    // 기부금 (1,000만 이하 15%, 초과 30%)
+    // 일반 기부금 (1,000만 이하 15%, 초과 30%)
     const donationAmt = Math.max(0, input.donation || 0);
     const donationCredit =
       donationAmt <= 10_000_000
         ? Math.floor(donationAmt * 0.15)
         : Math.floor(10_000_000 * 0.15 + (donationAmt - 10_000_000) * 0.30);
 
+    // 고향사랑기부금 (연 2,000만 한도: 10만원 이하 국세 100/110 = 지방세 포함 전액공제, 초과분 15%)
+    const hometownAmt = Math.min(Math.max(0, input.hometownDonation || 0), 20_000_000);
+    const hometownCredit =
+      hometownAmt <= 100_000
+        ? Math.floor((hometownAmt * 100) / 110)
+        : Math.floor((100_000 * 100) / 110 + (hometownAmt - 100_000) * 0.15);
+
     // 표준세액공제(13만원) vs 특별세액공제(보험+의료+교육+기부+월세)
     const specialTaxCredits = insuranceCredit + medicalCredit + educationCredit + donationCredit + rentCredit;
     const usedStandardCredit = specialTaxCredits < 130_000 && grossSalary > 0;
     const appliedSpecialOrStd = usedStandardCredit ? 130_000 : specialTaxCredits;
 
-    const rawTaxCredits = earnedTaxCredit + childTaxCredit + pensionAccountCredit + appliedSpecialOrStd;
+    const rawTaxCredits =
+      earnedTaxCredit +
+      childTaxCredit +
+      marriageTaxCredit +
+      pensionAccountCredit +
+      hometownCredit +
+      appliedSpecialOrStd;
     const appliedTaxCredits = Math.min(calculatedTax, rawTaxCredits);
 
     // 5. 결정세액 (국세 + 지방소득세 10%)
@@ -314,12 +339,14 @@
       taxCredits: {
         earned: earnedTaxCredit,
         child: childTaxCredit,
+        marriage: marriageTaxCredit,
         pensionAccount: pensionAccountCredit,
         rent: rentCredit,
         insurance: insuranceCredit,
         medical: medicalCredit,
         education: educationCredit,
         donation: donationCredit,
+        hometown: hometownCredit,
         standardApplied: usedStandardCredit ? 130_000 : 0,
         total: appliedTaxCredits
       },

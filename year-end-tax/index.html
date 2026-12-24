@@ -24,7 +24,7 @@
     </header>
 
     <section class="page-intro">
-      <div class="eyebrow">2025년 귀속 세법 기준 · 모의 계산</div>
+      <div class="eyebrow">2026년 귀속 세법 기준 · 모의 계산</div>
       <h1 class="page-title">연말정산 환급액 시뮬레이터</h1>
       <p class="page-desc">
         입력한 금액은 <strong>브라우저 내에서만 계산</strong>되며 외부로 전송되지 않습니다. 모든 입력 단위는 <strong>만원</strong>입니다.
@@ -110,13 +110,20 @@
             </div>
 
             <div class="field">
-              <label for="children" class="field-label">자녀세액공제 대상 (8~20세)</label>
+              <label for="children" class="field-label">자녀세액공제 대상 (9~20세)</label>
               <div class="stepper">
                 <button type="button" class="stepper-btn" data-target="children" data-delta="-1" aria-label="감소">-</button>
                 <input type="number" id="children" class="stepper-input" value="0" min="0" max="10" />
                 <button type="button" class="stepper-btn" data-target="children" data-delta="1" aria-label="증가">+</button>
               </div>
               <span class="field-hint">1명 25만원 / 2명 55만원 / 3명 이상 +40만원</span>
+            </div>
+
+            <div class="field" style="grid-column: 1 / -1;">
+              <label class="toggle-chip">
+                <input type="checkbox" id="is-newly-married" />
+                <span>결혼세액공제 대상 (2024~2026년 혼인신고 시 본인 50만원 · 생애 1회)</span>
+              </label>
             </div>
 
             <div class="field">
@@ -157,7 +164,7 @@
             <p class="threshold-status" id="card-threshold-status">총급여의 25% 초과분부터 소득공제가 적용됩니다.</p>
           </div>
 
-          <div class="form-grid three-col">
+          <div class="form-grid two-col">
             <div class="field">
               <label for="card-credit" class="field-label">신용카드 (15%)</label>
               <div class="input-wrap">
@@ -167,9 +174,17 @@
             </div>
 
             <div class="field">
-              <label for="card-debit" class="field-label">체크카드·현금 (30%)</label>
+              <label for="card-debit" class="field-label">체크카드·현금영수증 (30%)</label>
               <div class="input-wrap">
                 <input type="text" inputmode="numeric" id="card-debit" class="num-input" value="600" />
+                <span class="unit">만원</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="card-culture" class="field-label">문화비·수영장·헬스장 (30% · 7천만 이하)</label>
+              <div class="input-wrap">
+                <input type="text" inputmode="numeric" id="card-culture" class="num-input" value="0" />
                 <span class="unit">만원</span>
               </div>
             </div>
@@ -255,9 +270,17 @@
             </div>
 
             <div class="field">
-              <label for="donation" class="field-label">기부금 (15%~30%)</label>
+              <label for="donation" class="field-label">일반 기부금 (15%~30%)</label>
               <div class="input-wrap">
                 <input type="text" inputmode="numeric" id="donation" class="num-input" value="0" />
+                <span class="unit">만원</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="hometown-donation" class="field-label">고향사랑기부금 (10만 이하 전액·최대 2,000만)</label>
+              <div class="input-wrap">
+                <input type="text" inputmode="numeric" id="hometown-donation" class="num-input" value="0" />
                 <span class="unit">만원</span>
               </div>
             </div>

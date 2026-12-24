@@ -10,11 +10,13 @@
     prepaidTaxMan: 0,
     dependents: 1,
     children: 0,
+    isNewlyMarried: false,
     autoSocial: true,
     pensionPaidMan: 0,
     healthEmpPaidMan: 0,
     cardCreditMan: 1200,
     cardDebitMan: 600,
+    cardCultureMan: 0,
     cardMarketMan: 100,
     isHomelessHead: true,
     pensionSavingMan: 0,
@@ -24,7 +26,8 @@
     insuranceMan: 0,
     medicalMan: 0,
     educationMan: 0,
-    donationMan: 0
+    donationMan: 0,
+    hometownDonationMan: 0
   };
 
   const els = {
@@ -34,11 +37,13 @@
     prepaidHint: document.getElementById('prepaid-hint'),
     dependents: document.getElementById('dependents'),
     children: document.getElementById('children'),
+    isNewlyMarried: document.getElementById('is-newly-married'),
     autoSocial: document.getElementById('auto-social'),
     pensionPaid: document.getElementById('pension-paid'),
     healthEmpPaid: document.getElementById('health-emp-paid'),
     cardCredit: document.getElementById('card-credit'),
     cardDebit: document.getElementById('card-debit'),
+    cardCulture: document.getElementById('card-culture'),
     cardMarket: document.getElementById('card-market'),
     isHomelessHead: document.getElementById('is-homeless-head'),
     pensionSaving: document.getElementById('pension-saving'),
@@ -49,6 +54,7 @@
     medical: document.getElementById('medical'),
     education: document.getElementById('education'),
     donation: document.getElementById('donation'),
+    hometownDonation: document.getElementById('hometown-donation'),
     cardThresholdText: document.getElementById('card-threshold-text'),
     cardProgressFill: document.getElementById('card-progress-fill'),
     cardThresholdStatus: document.getElementById('card-threshold-status'),
@@ -73,6 +79,7 @@
     ['healthEmpPaid', 'healthEmpPaidMan'],
     ['cardCredit', 'cardCreditMan'],
     ['cardDebit', 'cardDebitMan'],
+    ['cardCulture', 'cardCultureMan'],
     ['cardMarket', 'cardMarketMan'],
     ['pensionSaving', 'pensionSavingMan'],
     ['irp', 'irpMan'],
@@ -81,7 +88,8 @@
     ['insurance', 'insuranceMan'],
     ['medical', 'medicalMan'],
     ['education', 'educationMan'],
-    ['donation', 'donationMan']
+    ['donation', 'donationMan'],
+    ['hometownDonation', 'hometownDonationMan']
   ];
 
   let state = loadState();
@@ -128,6 +136,7 @@
     }
     els.dependents.value = state.dependents;
     els.children.value = state.children;
+    els.isNewlyMarried.checked = state.isNewlyMarried;
     els.autoPrepaid.checked = state.autoPrepaid;
     els.autoSocial.checked = state.autoSocial;
     els.isHomelessHead.checked = state.isHomelessHead;
@@ -168,6 +177,7 @@
       grossSalary,
       dependents: state.dependents,
       children: state.children,
+      isNewlyMarried: state.isNewlyMarried,
       autoSocialInsurance: state.autoSocial,
       pensionPaid: state.pensionPaidMan * MANWON,
       healthEmpPaid: state.healthEmpPaidMan * MANWON,
@@ -175,6 +185,7 @@
       prepaidTax: state.prepaidTaxMan * MANWON,
       cardCredit: state.cardCreditMan * MANWON,
       cardDebitCash: state.cardDebitMan * MANWON,
+      cardCultureSports: state.cardCultureMan * MANWON,
       cardMarketTransit: state.cardMarketMan * MANWON,
       isHomelessHead: state.isHomelessHead,
       pensionSaving: state.pensionSavingMan * MANWON,
@@ -184,7 +195,8 @@
       insurance: state.insuranceMan * MANWON,
       medical: state.medicalMan * MANWON,
       education: state.educationMan * MANWON,
-      donation: state.donationMan * MANWON
+      donation: state.donationMan * MANWON,
+      hometownDonation: state.hometownDonationMan * MANWON
     });
 
     // 카드 문턱 게이지
@@ -245,7 +257,7 @@
       { label: `산출세액 (${Math.round(r.bracket.rate * 100)}% 세율)`, val: formatWon(r.calculatedTax), cls: '' },
       { label: '(-) 세액공제 합계', val: `-${formatWon(r.taxCredits.total)}`, cls: 'is-deduct' },
       { label: '근로소득세액공제', val: formatWon(r.taxCredits.earned), cls: 'is-sub' },
-      { label: '자녀·연금·월세·특별공제', val: formatWon(Math.max(0, r.taxCredits.total - r.taxCredits.earned)), cls: 'is-sub' },
+      { label: '자녀·결혼·연금·월세·특별공제', val: formatWon(Math.max(0, r.taxCredits.total - r.taxCredits.earned)), cls: 'is-sub' },
       { label: '(=) 결정세액 (국세+지방세 10%)', val: formatWon(r.determinedTotalTax), cls: 'is-total' }
     ];
 
@@ -324,6 +336,12 @@
 
   els.isHomelessHead.addEventListener('change', () => {
     state.isHomelessHead = els.isHomelessHead.checked;
+    saveState();
+    render();
+  });
+
+  els.isNewlyMarried.addEventListener('change', () => {
+    state.isNewlyMarried = els.isNewlyMarried.checked;
     saveState();
     render();
   });
