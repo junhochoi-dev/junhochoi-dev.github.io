@@ -46,6 +46,7 @@ layout: default
     <button type="button" class="log-main-tab" data-vault-tab="opic">OPIc</button>
     <button type="button" class="log-main-tab" data-vault-tab="ledger">가계부</button>
     <button type="button" class="log-main-tab" data-vault-tab="lifelog">LifeLog</button>
+    <button type="button" class="log-main-tab" data-vault-tab="jobsearch">Job Search</button>
   </div>
   <div class="vault-toolbar">
     <div id="vault-breadcrumb" class="vault-breadcrumb"></div>
@@ -1322,7 +1323,7 @@ layout: default
     if (tab === 'opic') {
       return rootPosts.filter(isOPIcItem);
     }
-    if (tab === 'ledger' || tab === 'lifelog') {
+    if (tab === 'ledger' || tab === 'lifelog' || tab === 'jobsearch') {
       return [];
     }
     return rootPosts.filter(function (node) {
@@ -1555,7 +1556,7 @@ layout: default
     const tabSpan = document.createElement('span');
     const inSubView = (activeTab === 'cert' && currentItem) || (activeTab === 'opic' && currentItem);
     tabSpan.className = inSubView ? 'vault-crumb-btn' : 'vault-crumb-current';
-    tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : activeTab === 'opic' ? 'OPIc' : activeTab === 'ledger' ? '가계부' : activeTab === 'lifelog' ? 'LifeLog' : 'Memo';
+    tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : activeTab === 'opic' ? 'OPIc' : activeTab === 'ledger' ? '가계부' : activeTab === 'lifelog' ? 'LifeLog' : activeTab === 'jobsearch' ? 'Job Search' : 'Memo';
     if (inSubView) {
       tabSpan.addEventListener('click', function () {
         if (activeTab === 'opic') opicStage = 'domains';
@@ -2624,6 +2625,197 @@ layout: default
       reader.readAsText(file);
     });
   }
+
+  const JOB_STORAGE_KEY = 'vault_jobsearch_entries_v1';
+  const JOB_STAGES = ['관심', '서류 지원', '코딩테스트', '1차 면접', '2차 면접', '처우 협의', '합격', '불합격/보류'];
+  let jobFilter = 'all';
+  let jobEditId = null;
+
+  function loadJobs() {
+    try {
+      const raw = localStorage.getItem(JOB_STORAGE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveJobs(entries) {
+    try {
+      localStorage.setItem(JOB_STORAGE_KEY, JSON.stringify(entries));
+    } catch (e) {}
+  }
+
+  function renderJobSearch() {
+    mainEl.innerHTML = '';
+    const entries = loadJobs();
+    const editingItem = jobEditId ? entries.find(function (it) { return it.id === jobEditId; }) : null;
+    const visible = entries.filter(function (it) {
+      return jobFilter === 'all' || it.stage === jobFilter;
+    });
+
+    const wrap = document.createElement('div');
+    wrap.className = 'lifelog-wrap';
+
+    const top = document.createElement('div');
+    top.className = 'ledger-top';
+    top.innerHTML =
+      '<div class="ledger-filters">' +
+        '<button type="button" class="ledger-filter-btn ' + (jobFilter === 'all' ? 'active' : '') + '" data-jf="all">전체 (' + entries.length + ')</button>' +
+        JOB_STAGES.map(function (s) {
+          return '<button type="button" class="ledger-filter-btn ' + (jobFilter === s ? 'active' : '') + '" data-jf="' + s + '">' + s + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="ledger-io-btns">' +
+        '<button type="button" class="ledger-io-btn" id="job-export">JSON 내보내기</button>' +
+        '<label class="ledger-io-btn" style="cursor:pointer;">JSON 가져오기<input type="file" id="job-import" accept="application/json" hidden></label>' +
+      '</div>';
+    wrap.appendChild(top);
+
+    const form = document.createElement('form');
+    form.className = 'lifelog-form';
+    form.innerHTML =
+      '<select id="jb-stage" aria-label="진행 단계">' +
+        JOB_STAGES.map(function (s) {
+          const sel = editingItem && editingItem.stage === s ? ' selected' : '';
+          return '<option value="' + s + '"' + sel + '>' + s + '</option>';
+        }).join('') +
+      '</select>' +
+      '<input type="date" id="jb-date" value="' + (editingItem ? escapeHtml(editingItem.date || '') : '') + '" aria-label="지원일">' +
+      '<input type="text" id="jb-company" placeholder="회사 / 포지션 (예: OO테크 · SRE / Cloud Engineer)" value="' + (editingItem ? escapeHtml(editingItem.company || '') : '') + '" required>' +
+      '<input type="url" id="jb-url" placeholder="채용 공고 URL (선택)" value="' + (editingItem ? escapeHtml(editingItem.url || '') : '') + '" style="grid-column: 1 / -1;">' +
+      '<textarea id="jb-note" placeholder="지원 동기, JD 핵심 요구사항, 면접 질문 및 회고 등을 자유롭게 기록하세요.">' + (editingItem ? escapeHtml(editingItem.note || '') : '') + '</textarea>' +
+      '<div class="lifelog-form-foot">' +
+        (editingItem ? '<button type="button" class="ledger-io-btn" id="jb-cancel">취소</button>' : '') +
+        '<button type="submit" class="ledger-add-btn">' + (editingItem ? '수정 저장' : '이직 기록 추가') + '</button>' +
+      '</div>';
+    wrap.appendChild(form);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const stageVal = form.querySelector('#jb-stage').value;
+      const dateVal = form.querySelector('#jb-date').value;
+      const companyVal = form.querySelector('#jb-company').value.trim();
+      const urlVal = form.querySelector('#jb-url').value.trim();
+      const noteVal = form.querySelector('#jb-note').value.trim();
+      if (!companyVal) return;
+
+      const next = loadJobs();
+      if (editingItem) {
+        const idx = next.findIndex(function (it) { return it.id === editingItem.id; });
+        if (idx !== -1) {
+          next[idx] = { id: editingItem.id, stage: stageVal, date: dateVal, company: companyVal, url: urlVal, note: noteVal, updatedAt: Date.now() };
+        }
+        jobEditId = null;
+      } else {
+        next.unshift({
+          id: 'jb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          stage: stageVal,
+          date: dateVal,
+          company: companyVal,
+          url: urlVal,
+          note: noteVal,
+          updatedAt: Date.now()
+        });
+      }
+      saveJobs(next);
+      renderJobSearch();
+    });
+
+    const cancelBtn = form.querySelector('#jb-cancel');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function () {
+        jobEditId = null;
+        renderJobSearch();
+      });
+    }
+
+    const note = document.createElement('div');
+    note.className = 'ledger-note';
+    note.textContent = '이 브라우저(localStorage)에 저장됩니다 · JSON 내보내기로 백업';
+    wrap.appendChild(note);
+
+    if (visible.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'vault-empty-state';
+      empty.textContent = '등록된 이직 기록이 없습니다. 관심 공고나 지원 내역을 추가해 보세요.';
+      wrap.appendChild(empty);
+    } else {
+      const list = document.createElement('div');
+      list.className = 'lifelog-list';
+      visible.forEach(function (it) {
+        const card = document.createElement('article');
+        card.className = 'lifelog-card';
+        card.innerHTML =
+          '<div class="lifelog-card-head">' +
+            '<div class="lifelog-card-meta">' +
+              '<span class="lifelog-cat">' + escapeHtml(it.stage || '관심') + '</span>' +
+              (it.date ? '<span class="lifelog-period">' + escapeHtml(it.date) + '</span>' : '') +
+              (it.url ? '<a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener" class="ledger-io-btn" style="text-decoration:none;">공고 ↗</a>' : '') +
+            '</div>' +
+            '<div class="lifelog-card-actions">' +
+              '<button type="button" class="ledger-io-btn" data-jedit="' + it.id + '">수정</button>' +
+              '<button type="button" class="ledger-del-btn" data-jdel="' + it.id + '">삭제</button>' +
+            '</div>' +
+          '</div>' +
+          '<h3 class="lifelog-title">' + escapeHtml(it.company || '') + '</h3>' +
+          (it.note ? '<p class="lifelog-body">' + escapeHtml(it.note) + '</p>' : '');
+        list.appendChild(card);
+      });
+      wrap.appendChild(list);
+    }
+
+    mainEl.appendChild(wrap);
+
+    wrap.querySelectorAll('[data-jf]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        jobFilter = btn.getAttribute('data-jf');
+        renderJobSearch();
+      });
+    });
+    wrap.querySelectorAll('[data-jedit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        jobEditId = btn.getAttribute('data-jedit');
+        renderJobSearch();
+      });
+    });
+    wrap.querySelectorAll('[data-jdel]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const id = btn.getAttribute('data-jdel');
+        if (jobEditId === id) jobEditId = null;
+        saveJobs(loadJobs().filter(function (it) { return it.id !== id; }));
+        renderJobSearch();
+      });
+    });
+    wrap.querySelector('#job-export').addEventListener('click', function () {
+      const data = JSON.stringify(loadJobs(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vault-jobsearch-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    wrap.querySelector('#job-import').addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error('invalid');
+          saveJobs(parsed);
+          jobEditId = null;
+          renderJobSearch();
+        } catch (err) {
+          alert('올바른 Job Search JSON 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
   const LEDGER_CATS = {
     expense: ['식비', '카페', '교통', '쇼핑', '주거/공과금', '문화/여가', '의료/건강', '기타'],
     income: ['급여', '부수입', '용돈/환급', '이자/배당', '기타']
@@ -2867,6 +3059,13 @@ layout: default
       renderBreadcrumb(null);
       renderItemBar([]);
       renderLifeLog();
+      return;
+    }
+    if (activeTab === 'jobsearch') {
+      selectedPostId = null;
+      renderBreadcrumb(null);
+      renderItemBar([]);
+      renderJobSearch();
       return;
     }
     const tabItems = getTabPosts(activeTab);
