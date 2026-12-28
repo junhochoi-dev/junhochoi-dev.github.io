@@ -74,13 +74,12 @@ layout: default
   .vault-card-lock {
     width: 100%;
     max-width: 480px;
-    padding: 2.75rem 2.25rem 2.25rem 2.25rem;
+    padding: 2.5rem 2.25rem 2rem 2.25rem;
     border-radius: 16px;
-    background: #0a0a0a;
-    border: 1px solid #262626;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.14);
+    background: #FFFFFF;
+    border: 1px solid #E5E8EB;
     text-align: center;
-    color: #fafafa;
+    color: #191F28;
   }
   .vault-card-lock.shake {
     animation: vault-shake 0.35s ease;
@@ -95,79 +94,83 @@ layout: default
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 56px;
-    height: 56px;
-    margin-bottom: 1.15rem;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 1.1rem;
     border-radius: 50%;
-    background: #171717;
-    border: 1px solid #333333;
+    background: #E8F3FF;
+    border: 1px solid #D1E4FF;
   }
   .vault-lock-icon {
-    font-size: 1.45rem;
+    font-size: 1.35rem;
   }
   .vault-lock-eyebrow {
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    color: #a3a3a3;
-    margin-bottom: 0.45rem;
+    letter-spacing: 0.08em;
+    color: #3182F6;
+    margin-bottom: 0.4rem;
   }
   .vault-lock-title {
-    margin: 0 0 0.65rem 0;
-    font-size: 1.65rem;
+    margin: 0 0 0.6rem 0;
+    font-size: 1.6rem;
     font-weight: 800;
-    color: #ffffff;
-    letter-spacing: -0.02em;
+    color: #191F28;
+    letter-spacing: -0.03em;
   }
   .vault-lock-desc {
-    margin: 0 0 1.75rem 0;
-    font-size: 0.92rem;
-    line-height: 1.6;
-    color: #a3a3a3;
+    margin: 0 0 1.6rem 0;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: #4E5968;
   }
   .vault-form {
     display: flex;
-    gap: 0.55rem;
+    gap: 0.5rem;
   }
   .vault-form input {
     flex: 1;
     min-width: 0;
-    padding: 0.75rem 1rem;
-    border: 1px solid #333333;
-    border-radius: 9px;
-    background: #171717;
-    color: #ffffff;
+    height: 46px;
+    padding: 0 0.95rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 10px;
+    background: #F9FAFB;
+    color: #191F28;
+    font-family: inherit;
     font-size: 0.95rem;
     outline: none;
+    box-sizing: border-box;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
   .vault-form input::placeholder {
-    color: #737373;
+    color: #8B95A1;
   }
   .vault-form input:focus {
-    border-color: #ffffff;
-    background: #1f1f1f;
+    border-color: #3182F6;
+    background: #FFFFFF;
   }
   .vault-form button {
-    padding: 0.75rem 1.25rem;
+    height: 46px;
+    padding: 0 1.25rem;
     border: none;
-    border-radius: 9px;
-    background: #ffffff;
-    color: #0a0a0a;
-    font-size: 0.94rem;
-    font-weight: 700;
+    border-radius: 10px;
+    background: #3182F6;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: transform 0.15s ease, background-color 0.15s ease;
+    transition: background-color 0.15s ease;
   }
   .vault-form button:hover {
-    background: #e5e5e5;
-    transform: translateY(-1px);
+    background: #1B64DA;
   }
   .vault-error {
-    margin-top: 0.95rem;
+    margin-top: 0.9rem;
     margin-bottom: 0;
-    color: #f87171;
+    color: #E5484D;
     font-weight: 600;
     font-size: 0.88rem;
   }
@@ -175,13 +178,13 @@ layout: default
     display: flex;
     justify-content: center;
     gap: 0.5rem;
-    margin-top: 1.75rem;
-    padding-top: 1.15rem;
-    border-top: 1px solid #262626;
-    font-size: 0.76rem;
+    margin-top: 1.6rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid #E5E8EB;
+    font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    color: #737373;
+    letter-spacing: 0.03em;
+    color: #8B95A1;
   }
 
   .vault-main-tabs {
