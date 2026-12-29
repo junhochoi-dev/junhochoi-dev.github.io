@@ -20,15 +20,34 @@ permalink: /log/
 <div class="timeline">
 {% for log in site.data.lifelog %}
 <div class="timeline-item">
-<div class="timeline-header">
-<h2 class="timeline-role">{{ log.title }}</h2>
+<div class="timeline-header timeline-header-date-first">
 <span class="timeline-date">{{ log.date }}</span>
+<h2 class="timeline-role">{{ log.title }}</h2>
 </div>
+{% if log.sections %}
+<div class="tl-depts">
+{% for sec in log.sections %}
+<div class="tl-dept">
+<div class="tl-dept-head">
+{% if sec.date %}<span class="tl-dept-period">{{ sec.date }}</span>{% endif %}
+<strong class="tl-dept-name">{{ sec.title }}</strong>
+</div>
+<ul class="timeline-list">
+{% for item in sec.items %}
+<li>{{ item }}</li>
+{% endfor %}
+</ul>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+{% if log.items %}
 <ul class="timeline-list">
 {% for item in log.items %}
 <li>{{ item }}</li>
 {% endfor %}
 </ul>
+{% endif %}
 {% if log.tags %}
 <ul class="badge-list">
 {% for tag in log.tags %}

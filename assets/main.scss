@@ -831,6 +831,11 @@ a.info-card:hover,
   margin-bottom: 0.35rem;
 }
 
+.timeline-header-date-first {
+  justify-content: flex-start;
+  gap: 0.3rem 0.75rem;
+}
+
 .timeline-role {
   margin: 0;
   font-size: 1.06rem;
