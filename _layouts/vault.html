@@ -45,7 +45,6 @@ layout: default
     <button type="button" class="log-main-tab" data-vault-tab="cert">Certificate Dump</button>
     <button type="button" class="log-main-tab" data-vault-tab="opic">OPIc</button>
     <button type="button" class="log-main-tab" data-vault-tab="ledger">가계부</button>
-    <button type="button" class="log-main-tab" data-vault-tab="lifelog">LifeLog</button>
     <button type="button" class="log-main-tab" data-vault-tab="jobsearch">Job Search</button>
   </div>
   <div class="vault-toolbar">
@@ -1263,13 +1262,6 @@ layout: default
     return /opic|오픽/.test(key);
   }
 
-  function isLifeLogItem(node) {
-    if (node.category === 'lifelog') return true;
-    if (node.category === 'memo' || node.category === 'cert' || node.category === 'opic' || node.category === 'jobsearch' || node.category === 'career') return false;
-    const key = ((node.id || '') + ' ' + (node.title || '')).toLowerCase();
-    return /lifelog|life-log|이력/.test(key);
-  }
-
   function isJobSearchItem(node) {
     if (node.category === 'jobsearch' || node.category === 'career') return true;
     if (node.category === 'memo' || node.category === 'cert' || node.category === 'opic' || node.category === 'lifelog') return false;
@@ -1284,9 +1276,6 @@ layout: default
     if (tab === 'opic') {
       return rootPosts.filter(isOPIcItem);
     }
-    if (tab === 'lifelog') {
-      return rootPosts.filter(isLifeLogItem);
-    }
     if (tab === 'jobsearch') {
       return rootPosts.filter(isJobSearchItem);
     }
@@ -1294,7 +1283,7 @@ layout: default
       return [];
     }
     return rootPosts.filter(function (node) {
-      return !isCertItem(node) && !isOPIcItem(node) && !isLifeLogItem(node) && !isJobSearchItem(node);
+      return !isCertItem(node) && !isOPIcItem(node) && node.category !== 'lifelog' && !isJobSearchItem(node);
     });
   }
 
@@ -1523,7 +1512,7 @@ layout: default
     const tabSpan = document.createElement('span');
     const inSubView = (activeTab === 'cert' && currentItem) || (activeTab === 'opic' && currentItem);
     tabSpan.className = inSubView ? 'vault-crumb-btn' : 'vault-crumb-current';
-    tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : activeTab === 'opic' ? 'OPIc' : activeTab === 'ledger' ? '가계부' : activeTab === 'lifelog' ? 'LifeLog' : activeTab === 'jobsearch' ? 'Job Search' : 'Memo';
+    tabSpan.textContent = activeTab === 'cert' ? 'Certificate Dump' : activeTab === 'opic' ? 'OPIc' : activeTab === 'ledger' ? '가계부' : activeTab === 'jobsearch' ? 'Job Search' : 'Memo';
     if (inSubView) {
       tabSpan.addEventListener('click', function () {
         if (activeTab === 'opic') opicStage = 'domains';
