@@ -832,8 +832,41 @@ a.info-card:hover,
 }
 
 .timeline-header-date-first {
-  justify-content: flex-start;
-  gap: 0.3rem 0.75rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding-bottom: 0.8rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid $c-line;
+
+  .timeline-date {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    background: $c-bg-fill;
+    color: $c-text-mid;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .timeline-role {
+    font-size: 1.12rem;
+  }
+}
+
+#tab-life .tl-depts {
+  gap: 1rem;
+  margin-top: 0;
+}
+
+#tab-life .tl-dept-period {
+  display: inline-block;
+  padding: 0.14rem 0.52rem;
+  border-radius: 5px;
+  background: $c-bg-fill;
+  color: $c-text-mid;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 .timeline-role {
