@@ -12,27 +12,51 @@ layout: default
     <div class="vault-lock-icon-wrap">
       <span class="vault-lock-icon">🔒</span>
     </div>
-    <div class="vault-lock-eyebrow">PRIVATE VAULT · ENCRYPTED</div>
-    <h2 class="vault-lock-title">Access Restricted</h2>
-    <p class="vault-lock-desc">
-      이 공간의 게시물은 브라우저에서 직접 복호화됩니다.<br>
-      잠금을 해제하려면 비밀번호를 입력해 주세요.
+    <div class="vault-lock-eyebrow">PRIVATE VAULT · SUPABASE AUTH</div>
+    <h2 class="vault-lock-title">Sign In to Vault</h2>
+    <p class="vault-lock-desc" id="vault-lock-desc">
+      이 공간은 본인 계정으로 로그인한 뒤 열람할 수 있습니다.<br>
+      Supabase 계정 이메일과 비밀번호를 입력해 주세요.
     </p>
-    <form id="vault-form" class="vault-form">
+
+    <form id="vault-login-form" class="vault-login-form">
+      <input
+        type="email"
+        id="vault-login-email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        required
+      />
       <input
         type="password"
-        id="vault-password"
-        placeholder="Enter password..."
+        id="vault-login-password"
+        placeholder="Password..."
         autocomplete="current-password"
         required
       />
-      <button type="submit" id="vault-submit">Unlock →</button>
+      <button type="submit" id="vault-login-submit">로그인 →</button>
     </form>
-    <p id="vault-error" class="vault-error" hidden>비밀번호가 올바르지 않습니다.</p>
+
+    <div id="vault-decrypt-step" hidden>
+      <div class="vault-authed-pill" id="vault-lock-user-pill"></div>
+      <form id="vault-form" class="vault-form">
+        <input
+          type="password"
+          id="vault-password"
+          placeholder="Vault 복호화 키 입력..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="vault-submit">Unlock →</button>
+      </form>
+      <button type="button" id="vault-lock-signout" class="vault-lock-signout">다른 계정으로 로그인 (로그아웃)</button>
+    </div>
+
+    <p id="vault-error" class="vault-error" hidden>이메일 또는 비밀번호가 올바르지 않습니다.</p>
     <div class="vault-lock-footer">
-      <span>AES-256-GCM</span>
+      <span>SUPABASE AUTH</span>
       <span>·</span>
-      <span>PBKDF2</span>
+      <span>AES-256-GCM</span>
       <span>·</span>
       <span>30m Session</span>
     </div>
@@ -154,6 +178,79 @@ layout: default
     font-size: 0.94rem;
     line-height: 1.7;
     color: #4E5968;
+  }
+  .vault-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .vault-login-form input {
+    width: 100%;
+    height: 46px;
+    padding: 0 0.95rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 10px;
+    background: #F9FAFB;
+    color: #191F28;
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .vault-login-form input::placeholder {
+    color: #8B95A1;
+  }
+  .vault-login-form input:focus {
+    border-color: #3182F6;
+    background: #FFFFFF;
+  }
+  .vault-login-form button {
+    height: 46px;
+    margin-top: 0.15rem;
+    border: none;
+    border-radius: 10px;
+    background: #3182F6;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .vault-login-form button:hover:not(:disabled) {
+    background: #1B64DA;
+  }
+  .vault-login-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  #vault-decrypt-step[hidden] {
+    display: none !important;
+  }
+  .vault-authed-pill {
+    display: inline-block;
+    margin-bottom: 0.85rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: #E8F3FF;
+    color: #3182F6;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .vault-lock-signout {
+    margin-top: 0.75rem;
+    border: none;
+    background: none;
+    color: #6B7684;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .vault-lock-signout:hover {
+    color: #191F28;
   }
   .vault-form {
     display: flex;
@@ -1100,7 +1197,80 @@ layout: default
     }
   }
   @media (max-width: 520px) {
-    .vault-form {
+    .vault-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .vault-login-form input {
+    width: 100%;
+    height: 46px;
+    padding: 0 0.95rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 10px;
+    background: #F9FAFB;
+    color: #191F28;
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .vault-login-form input::placeholder {
+    color: #8B95A1;
+  }
+  .vault-login-form input:focus {
+    border-color: #3182F6;
+    background: #FFFFFF;
+  }
+  .vault-login-form button {
+    height: 46px;
+    margin-top: 0.15rem;
+    border: none;
+    border-radius: 10px;
+    background: #3182F6;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .vault-login-form button:hover:not(:disabled) {
+    background: #1B64DA;
+  }
+  .vault-login-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  #vault-decrypt-step[hidden] {
+    display: none !important;
+  }
+  .vault-authed-pill {
+    display: inline-block;
+    margin-bottom: 0.85rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: #E8F3FF;
+    color: #3182F6;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .vault-lock-signout {
+    margin-top: 0.75rem;
+    border: none;
+    background: none;
+    color: #6B7684;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .vault-lock-signout:hover {
+    color: #191F28;
+  }
+  .vault-form {
       flex-direction: column;
     }
   }
@@ -2903,35 +3073,15 @@ layout: default
     });
   });
 
-  form.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    errorEl.hidden = true;
-    lockCard.classList.remove('shake');
-    try {
-      const payload = await decryptPayload(pwInput.value);
-      const posts = Array.isArray(payload) ? payload : (payload.posts || []);
-      const mKey = Array.isArray(payload) ? null : (payload.masterKey || null);
-      saveSession(posts, mKey);
-      await openVault(payload, Date.now() + SESSION_TTL_MS);
-    } catch (err) {
-      errorEl.hidden = false;
-      void lockCard.offsetWidth;
-      lockCard.classList.add('shake');
-      pwInput.select();
-    }
-  });
+  const loginForm = document.getElementById('vault-login-form');
+  const loginEmailInput = document.getElementById('vault-login-email');
+  const loginPasswordInput = document.getElementById('vault-login-password');
+  const loginSubmitBtn = document.getElementById('vault-login-submit');
+  const decryptStepEl = document.getElementById('vault-decrypt-step');
+  const lockDescEl = document.getElementById('vault-lock-desc');
+  const lockUserPillEl = document.getElementById('vault-lock-user-pill');
+  const lockSignoutBtn = document.getElementById('vault-lock-signout');
 
-  relockBtn.addEventListener('click', function () {
-    lockVault();
-    pwInput.focus();
-  });
-
-  const existing = loadSession();
-  if (existing) {
-    openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
-  }
-
-  // Supabase Auth UI & Session Sync
   const authStatusEl = document.getElementById('vault-auth-status');
   const authOpenBtn = document.getElementById('vault-auth-open');
   const authLogoutBtn = document.getElementById('vault-auth-logout');
@@ -2942,6 +3092,26 @@ layout: default
   const authPasswordInput = document.getElementById('vault-auth-password');
   const authErrorEl = document.getElementById('vault-auth-error');
   const authSubmitBtn = document.getElementById('vault-auth-submit');
+
+  function showLoginStep() {
+    loginForm.hidden = false;
+    decryptStepEl.hidden = true;
+    lockDescEl.innerHTML = '이 공간은 본인 계정으로 로그인한 뒤 열람할 수 있습니다.<br>Supabase 계정 이메일과 비밀번호를 입력해 주세요.';
+  }
+
+  function showDecryptStep(email) {
+    loginForm.hidden = true;
+    decryptStepEl.hidden = false;
+    lockUserPillEl.textContent = '로그인됨: ' + (email || '인증 사용자');
+    lockDescEl.innerHTML = 'Supabase 로그인이 완료되었습니다.<br>기존 암호화 데이터 복호화를 위해 Vault 비밀번호를 입력해 주세요.';
+  }
+
+  function shakeLockCard(msg) {
+    errorEl.textContent = msg;
+    errorEl.hidden = false;
+    void lockCard.offsetWidth;
+    lockCard.classList.add('shake');
+  }
 
   function updateAuthUI(session) {
     const user = session && session.user ? session.user : null;
@@ -2959,6 +3129,33 @@ layout: default
     }
     window.dispatchEvent(new CustomEvent('vault-auth-change', { detail: { user } }));
   }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    errorEl.hidden = true;
+    lockCard.classList.remove('shake');
+    try {
+      const payload = await decryptPayload(pwInput.value);
+      const posts = Array.isArray(payload) ? payload : (payload.posts || []);
+      const mKey = Array.isArray(payload) ? null : (payload.masterKey || null);
+      saveSession(posts, mKey);
+      await openVault(payload, Date.now() + SESSION_TTL_MS);
+    } catch (err) {
+      shakeLockCard('Vault 복호화 비밀번호가 올바르지 않습니다.');
+      pwInput.select();
+    }
+  });
+
+  relockBtn.addEventListener('click', function () {
+    lockVault();
+    if (window.vaultAuthUser) {
+      showDecryptStep(window.vaultAuthUser.email);
+      pwInput.focus();
+    } else {
+      showLoginStep();
+      loginEmailInput.focus();
+    }
+  });
 
   function openAuthModal() {
     authErrorEl.hidden = true;
@@ -2989,6 +3186,14 @@ layout: default
     }
   });
 
+  async function handleSignOut() {
+    const sb = window.getSupabase();
+    await sb.auth.signOut();
+    lockVault();
+    showLoginStep();
+    errorEl.hidden = true;
+  }
+
   async function initSupabaseAuth() {
     if (typeof window.getSupabase !== 'function') {
       setTimeout(initSupabaseAuth, 50);
@@ -2996,11 +3201,67 @@ layout: default
     }
     const sb = window.getSupabase();
     const { data } = await sb.auth.getSession();
-    updateAuthUI(data ? data.session : null);
+    const session = data ? data.session : null;
+    updateAuthUI(session);
 
-    sb.auth.onAuthStateChange(function (_event, session) {
-      updateAuthUI(session);
+    if (session && session.user) {
+      const existing = loadSession();
+      if (existing) {
+        await openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
+      } else {
+        showDecryptStep(session.user.email);
+      }
+    } else {
+      clearSession();
+      showLoginStep();
+    }
+
+    sb.auth.onAuthStateChange(function (_event, nextSession) {
+      updateAuthUI(nextSession);
     });
+
+    loginForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      errorEl.hidden = true;
+      lockCard.classList.remove('shake');
+      loginSubmitBtn.disabled = true;
+      loginSubmitBtn.textContent = '로그인 중...';
+      try {
+        const email = loginEmailInput.value.trim();
+        const password = loginPasswordInput.value;
+        const { data: signInData, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          shakeLockCard(
+            error.message === 'Invalid login credentials'
+              ? '이메일 또는 비밀번호가 올바르지 않습니다.'
+              : error.message
+          );
+          loginPasswordInput.select();
+          return;
+        }
+        updateAuthUI(signInData.session);
+        try {
+          const payload = await decryptPayload(password);
+          const posts = Array.isArray(payload) ? payload : (payload.posts || []);
+          const mKey = Array.isArray(payload) ? null : (payload.masterKey || null);
+          saveSession(posts, mKey);
+          loginPasswordInput.value = '';
+          await openVault(payload, Date.now() + SESSION_TTL_MS);
+        } catch (decryptErr) {
+          loginPasswordInput.value = '';
+          showDecryptStep(email);
+          pwInput.focus();
+        }
+      } catch (err) {
+        shakeLockCard('로그인 요청 중 오류가 발생했습니다.');
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = '로그인 →';
+      }
+    });
+
+    lockSignoutBtn.addEventListener('click', handleSignOut);
+    authLogoutBtn.addEventListener('click', handleSignOut);
 
     authForm.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -3027,10 +3288,6 @@ layout: default
         authSubmitBtn.disabled = false;
         authSubmitBtn.textContent = '로그인';
       }
-    });
-
-    authLogoutBtn.addEventListener('click', async function () {
-      await sb.auth.signOut();
     });
   }
 
