@@ -8,16 +8,40 @@ permalink: /log/
 
 <div class="page-banner">
 <h1 class="page-banner-title">Log</h1>
-<p class="page-banner-desc">러닝 기록과 일상·개발·라이프로그를 카테고리별로 모아봅니다.</p>
+<p class="page-banner-desc">라이프 기록과 러닝 기록을 카테고리별로 모아봅니다.</p>
 </div>
 
 <div class="log-main-tabs" id="log-main-tabs">
-<button type="button" class="log-main-tab active" data-tab="running">Running</button>
-<button type="button" class="log-main-tab" data-tab="daily">Daily</button>
-<button type="button" class="log-main-tab" data-tab="lifelog">LifeLog</button>
+<button type="button" class="log-main-tab active" data-tab="life">Life</button>
+<button type="button" class="log-main-tab" data-tab="running">Running</button>
 </div>
 
-<section id="tab-running" class="log-tab-panel">
+<section id="tab-life" class="log-tab-panel">
+<div class="timeline">
+{% for log in site.data.lifelog %}
+<div class="timeline-item">
+<div class="timeline-header">
+<h2 class="timeline-role">{{ log.title }}</h2>
+<span class="timeline-date">{{ log.date }}</span>
+</div>
+<ul class="timeline-list">
+{% for item in log.items %}
+<li>{{ item }}</li>
+{% endfor %}
+</ul>
+{% if log.tags %}
+<ul class="badge-list">
+{% for tag in log.tags %}
+<li class="skill-pill">#{{ tag }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+</div>
+{% endfor %}
+</div>
+</section>
+
+<section id="tab-running" class="log-tab-panel" hidden>
 <p class="log-tab-quote">{{ r.quote }}</p>
 
 <div class="stat-grid">
@@ -77,56 +101,6 @@ permalink: /log/
 </li>
 {% endfor %}
 </ul>
-</div>
-</section>
-
-<section id="tab-daily" class="log-tab-panel" hidden>
-<div class="timeline">
-{% for log in site.data.dailylog %}
-<div class="timeline-item">
-<div class="timeline-header">
-<h2 class="timeline-role">{{ log.title }}</h2>
-<span class="timeline-date">{{ log.date }}</span>
-</div>
-<ul class="timeline-list">
-{% for item in log.items %}
-<li>{{ item }}</li>
-{% endfor %}
-</ul>
-{% if log.tags %}
-<ul class="badge-list">
-{% for tag in log.tags %}
-<li class="skill-pill">#{{ tag }}</li>
-{% endfor %}
-</ul>
-{% endif %}
-</div>
-{% endfor %}
-</div>
-</section>
-
-<section id="tab-lifelog" class="log-tab-panel" hidden>
-<div class="timeline">
-{% for log in site.data.lifelog %}
-<div class="timeline-item">
-<div class="timeline-header">
-<h2 class="timeline-role">{{ log.title }}</h2>
-<span class="timeline-date">{{ log.date }}</span>
-</div>
-<ul class="timeline-list">
-{% for item in log.items %}
-<li>{{ item }}</li>
-{% endfor %}
-</ul>
-{% if log.tags %}
-<ul class="badge-list">
-{% for tag in log.tags %}
-<li class="skill-pill">#{{ tag }}</li>
-{% endfor %}
-</ul>
-{% endif %}
-</div>
-{% endfor %}
 </div>
 </section>
 
