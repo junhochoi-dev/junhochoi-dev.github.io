@@ -50,6 +50,9 @@ layout: default
   <div class="vault-toolbar">
     <div id="vault-breadcrumb" class="vault-breadcrumb"></div>
     <div class="vault-toolbar-actions">
+      <span id="vault-auth-status" class="vault-auth-badge">Supabase: 미연결</span>
+      <button type="button" id="vault-auth-open" class="vault-auth-btn">로그인</button>
+      <button type="button" id="vault-auth-logout" class="vault-auth-btn" hidden>로그아웃</button>
       <span id="vault-session-timer" class="vault-session-timer"></span>
       <button type="button" id="vault-relock" class="vault-relock-btn">다시 잠그기</button>
     </div>
@@ -57,6 +60,35 @@ layout: default
   <div id="vault-item-bar" class="vault-item-bar"></div>
   <main id="vault-main" class="vault-main"></main>
 </div>
+
+<div id="vault-auth-modal" class="vault-auth-modal" hidden>
+  <div class="vault-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="vault-auth-title">
+    <div class="vault-auth-head">
+      <div>
+        <div class="vault-lock-eyebrow">SUPABASE AUTH</div>
+        <h3 id="vault-auth-title" class="vault-auth-title">DB 계정 로그인</h3>
+      </div>
+      <button type="button" id="vault-auth-close" class="vault-auth-close" aria-label="닫기">✕</button>
+    </div>
+    <p class="vault-auth-desc">
+      Supabase 프로젝트(<code>junhochoi</code>)의 본인 계정으로 로그인하면 DB 읽기/쓰기 권한이 활성화됩니다.
+    </p>
+    <form id="vault-auth-form" class="vault-auth-form">
+      <label class="vault-auth-label">
+        <span>이메일</span>
+        <input type="email" id="vault-auth-email" placeholder="you@example.com" autocomplete="email" required />
+      </label>
+      <label class="vault-auth-label">
+        <span>비밀번호</span>
+        <input type="password" id="vault-auth-password" placeholder="비밀번호 입력" autocomplete="current-password" required />
+      </label>
+      <p id="vault-auth-error" class="vault-error" hidden></p>
+      <button type="submit" id="vault-auth-submit" class="vault-auth-submit">로그인</button>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="{{ '/assets/js/supabase-client.js' | relative_url }}"></script>
 
 <script id="vault-payload" type="text/plain">{{ page.encrypted_payload }}</script>
 
@@ -265,6 +297,141 @@ layout: default
     background: #F2F4F6;
     border-color: #D1D6DB;
     color: #191F28;
+  }
+  .vault-auth-badge {
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    background: #F2F4F6;
+    color: #6B7684;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .vault-auth-badge.is-authed {
+    background: #E8F3FF;
+    color: #3182F6;
+  }
+  .vault-auth-btn {
+    padding: 0.42rem 0.85rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #3182F6;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .vault-auth-btn:hover {
+    background: #E8F3FF;
+    border-color: #3182F6;
+  }
+  .vault-auth-btn[hidden],
+  .vault-auth-modal[hidden] {
+    display: none !important;
+  }
+  .vault-auth-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(25, 31, 40, 0.45);
+  }
+  .vault-auth-dialog {
+    width: 100%;
+    max-width: 420px;
+    padding: 1.75rem;
+    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E5E8EB;
+    box-shadow: 0 20px 48px rgba(25, 31, 40, 0.16);
+  }
+  .vault-auth-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+  .vault-auth-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #191F28;
+    letter-spacing: -0.02em;
+  }
+  .vault-auth-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: #F2F4F6;
+    color: #4E5968;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .vault-auth-close:hover {
+    background: #E5E8EB;
+    color: #191F28;
+  }
+  .vault-auth-desc {
+    margin: 0 0 1.2rem 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #4E5968;
+  }
+  .vault-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .vault-auth-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #4E5968;
+  }
+  .vault-auth-label input {
+    height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 10px;
+    background: #F9FAFB;
+    color: #191F28;
+    font-family: inherit;
+    font-size: 0.94rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .vault-auth-label input:focus {
+    border-color: #3182F6;
+    background: #FFFFFF;
+  }
+  .vault-auth-submit {
+    height: 46px;
+    margin-top: 0.25rem;
+    border: none;
+    border-radius: 10px;
+    background: #3182F6;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .vault-auth-submit:hover:not(:disabled) {
+    background: #1B64DA;
+  }
+  .vault-auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
   .vault-item-bar {
     display: flex;
@@ -2763,5 +2930,110 @@ layout: default
   if (existing) {
     openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
   }
+
+  // Supabase Auth UI & Session Sync
+  const authStatusEl = document.getElementById('vault-auth-status');
+  const authOpenBtn = document.getElementById('vault-auth-open');
+  const authLogoutBtn = document.getElementById('vault-auth-logout');
+  const authModal = document.getElementById('vault-auth-modal');
+  const authCloseBtn = document.getElementById('vault-auth-close');
+  const authForm = document.getElementById('vault-auth-form');
+  const authEmailInput = document.getElementById('vault-auth-email');
+  const authPasswordInput = document.getElementById('vault-auth-password');
+  const authErrorEl = document.getElementById('vault-auth-error');
+  const authSubmitBtn = document.getElementById('vault-auth-submit');
+
+  function updateAuthUI(session) {
+    const user = session && session.user ? session.user : null;
+    window.vaultAuthUser = user;
+    if (user) {
+      authStatusEl.textContent = user.email || '로그인됨';
+      authStatusEl.classList.add('is-authed');
+      authOpenBtn.hidden = true;
+      authLogoutBtn.hidden = false;
+    } else {
+      authStatusEl.textContent = 'Supabase: 미연결';
+      authStatusEl.classList.remove('is-authed');
+      authOpenBtn.hidden = false;
+      authLogoutBtn.hidden = true;
+    }
+    window.dispatchEvent(new CustomEvent('vault-auth-change', { detail: { user } }));
+  }
+
+  function openAuthModal() {
+    authErrorEl.hidden = true;
+    authModal.hidden = false;
+    authEmailInput.focus();
+  }
+
+  function closeAuthModal() {
+    authModal.hidden = true;
+    authPasswordInput.value = '';
+    authErrorEl.hidden = true;
+  }
+
+  if (authOpenBtn) {
+    authOpenBtn.addEventListener('click', openAuthModal);
+  }
+  if (authCloseBtn) {
+    authCloseBtn.addEventListener('click', closeAuthModal);
+  }
+  if (authModal) {
+    authModal.addEventListener('click', function (e) {
+      if (e.target === authModal) closeAuthModal();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && authModal && !authModal.hidden) {
+      closeAuthModal();
+    }
+  });
+
+  async function initSupabaseAuth() {
+    if (typeof window.getSupabase !== 'function') {
+      setTimeout(initSupabaseAuth, 50);
+      return;
+    }
+    const sb = window.getSupabase();
+    const { data } = await sb.auth.getSession();
+    updateAuthUI(data ? data.session : null);
+
+    sb.auth.onAuthStateChange(function (_event, session) {
+      updateAuthUI(session);
+    });
+
+    authForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      authErrorEl.hidden = true;
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = '로그인 중...';
+      try {
+        const { error } = await sb.auth.signInWithPassword({
+          email: authEmailInput.value.trim(),
+          password: authPasswordInput.value
+        });
+        if (error) {
+          authErrorEl.textContent = error.message === 'Invalid login credentials'
+            ? '이메일 또는 비밀번호가 올바르지 않습니다.'
+            : error.message;
+          authErrorEl.hidden = false;
+        } else {
+          closeAuthModal();
+        }
+      } catch (err) {
+        authErrorEl.textContent = '로그인 요청 중 오류가 발생했습니다.';
+        authErrorEl.hidden = false;
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = '로그인';
+      }
+    });
+
+    authLogoutBtn.addEventListener('click', async function () {
+      await sb.auth.signOut();
+    });
+  }
+
+  initSupabaseAuth();
 })();
 </script>
