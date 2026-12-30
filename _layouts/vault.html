@@ -475,6 +475,12 @@ layout: default
     color: #191F28;
     letter-spacing: -0.02em;
   }
+  .vault-card-title-row {
+    margin-bottom: 0.45rem;
+  }
+  .vault-card-title-row .vault-card-title {
+    margin: 0;
+  }
   .vault-card-meta {
     margin-bottom: 1.35rem;
     padding-bottom: 1rem;
@@ -1500,7 +1506,7 @@ layout: default
   .vault-job-chip:hover {
     border-color: #3182F6;
     color: #3182F6;
-    background: #F4F8FF;
+    background: #E8F3FF;
   }
   .vault-job-chip.active {
     border-color: #3182F6;
@@ -1545,7 +1551,7 @@ layout: default
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 700;
-    background: #EBF3FE;
+    background: #E8F3FF;
     color: #3182F6;
   }
   .vault-job-status-badge.is-pass {
@@ -1597,14 +1603,20 @@ layout: default
     border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 700;
-    background: rgba(49, 130, 246, 0.12);
+    background: #E8F3FF;
     color: #3182F6;
   }
   .vault-item-pill.active .vault-pill-status {
-    background: rgba(255, 255, 255, 0.22);
+    background: #3182F6;
     color: #FFFFFF;
   }
   @media (max-width: 768px) {
+    .vault-detail-card {
+      padding: 1.35rem 1.15rem;
+    }
+    .vault-card-title {
+      font-size: 1.3rem;
+    }
     .vault-job-form-grid {
       grid-template-columns: 1fr;
     }
@@ -2758,6 +2770,7 @@ layout: default
       card.appendChild(titleRow);
     } else {
       const titleRow = document.createElement('div');
+      titleRow.className = 'vault-card-title-row';
       titleRow.style.display = 'flex';
       titleRow.style.alignItems = 'center';
       titleRow.style.gap = '0.75rem';
