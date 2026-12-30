@@ -7,7 +7,7 @@ layout: default
 <p class="page-banner-desc">암호화된 비공개 메모 &amp; 자격증 정리 공간</p>
 </div>
 
-<div id="vault-lock" class="vault-lock-wrap">
+<div id="vault-lock" class="vault-lock-wrap" hidden>
   <div class="vault-card-lock">
     <div class="vault-lock-icon-wrap">
       <span class="vault-lock-icon">🔒</span>
@@ -3389,6 +3389,23 @@ layout: default
     });
   }
 
+  async function seedVaultToSupabase(posts, mKey) {
+    if (!window.vaultAuthUser || typeof window.getSupabase !== 'function') return;
+    try {
+      const sb = window.getSupabase();
+      const uid = window.vaultAuthUser.id;
+      if (mKey) {
+        await sb.from('vault_config').upsert({ user_id: uid, master_key: mKey, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      }
+      if (Array.isArray(posts) && posts.length > 0) {
+        const rows = posts.map(function (p, idx) {
+          return { user_id: uid, slug: String(p.id || ('item-' + idx)), sort_order: idx, data: p, updated_at: new Date().toISOString() };
+        });
+        await sb.from('vault_items').upsert(rows, { onConflict: 'user_id,slug' });
+      }
+    } catch (e) {}
+  }
+
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     errorEl.hidden = true;
@@ -3398,6 +3415,7 @@ layout: default
       const posts = Array.isArray(payload) ? payload : (payload.posts || []);
       const mKey = Array.isArray(payload) ? null : (payload.masterKey || null);
       saveSession(posts, mKey);
+      seedVaultToSupabase(posts, mKey);
       await openVault(payload, Date.now() + SESSION_TTL_MS);
     } catch (err) {
       shakeLockCard('Vault 복호화 비밀번호가 올바르지 않습니다.');
@@ -3416,15 +3434,22 @@ layout: default
     window.vaultAuthUser = session && session.user ? session.user : null;
 
     if (window.vaultAuthUser) {
+      const dbPayload = await loadVaultFromSupabase(sb);
+      if (dbPayload) {
+        await openVault(dbPayload, Date.now() + SESSION_TTL_MS);
+        return;
+      }
       const existing = loadSession();
       if (existing) {
         await openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
       } else {
         showDecryptStep();
+        lockBox.hidden = false;
       }
     } else {
       clearSession();
       showLoginStep();
+      lockBox.hidden = false;
     }
 
     sb.auth.onAuthStateChange(async function (event, nextSession) {
@@ -3432,12 +3457,19 @@ layout: default
       if (event === 'SIGNED_OUT' || !window.vaultAuthUser) {
         lockVault();
         showLoginStep();
+        lockBox.hidden = false;
       } else if (event === 'SIGNED_IN' && unlockedBox.hidden) {
+        const dbPayload = await loadVaultFromSupabase(sb);
+        if (dbPayload) {
+          await openVault(dbPayload, Date.now() + SESSION_TTL_MS);
+          return;
+        }
         const existing = loadSession();
         if (existing) {
           await openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
         } else {
           showDecryptStep();
+          lockBox.hidden = false;
         }
       }
     });
