@@ -7,11 +7,27 @@
     overflow-x: auto;
   }
   #nav-vault-link[hidden],
+  #nav-session-timer[hidden],
   .site-auth-modal[hidden],
   #site-auth-logout-view[hidden],
   #site-auth-login-view[hidden],
   #site-auth-error[hidden] {
     display: none !important;
+  }
+  .nav-session-timer {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    margin-left: 14px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: #F2F4F6;
+    color: #6B7684;
+    font-size: 0.76rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+    white-space: nowrap;
   }
   .nav-auth-btn {
     position: relative;
@@ -20,7 +36,7 @@
     justify-content: center;
     width: 32px;
     height: 32px;
-    margin-left: 14px;
+    margin-left: 8px;
     padding: 0;
     border: 1px solid #E5E8EB;
     border-radius: 999px;
@@ -260,6 +276,7 @@
 <script>
   (function () {
     const navVaultLink = document.getElementById('nav-vault-link');
+    const navSessionTimer = document.getElementById('nav-session-timer');
     const navAuthBtn = document.getElementById('nav-auth-btn');
     const modal = document.getElementById('site-auth-modal');
     const closeBtn = document.getElementById('site-auth-close');
@@ -273,12 +290,69 @@
     const errEl = document.getElementById('site-auth-error');
     const submitBtn = document.getElementById('site-auth-submit');
     const logoutBtn = document.getElementById('site-auth-logout-btn');
+    const SITE_SESSION_KEY = 'site_auth_session_exp_v1';
+    const SITE_SESSION_TTL = 30 * 60 * 1000;
+    let siteTimerInterval = null;
 
-    function applyNavAuth(session) {
+    function stopNavTimer() {
+      if (siteTimerInterval) {
+        clearInterval(siteTimerInterval);
+        siteTimerInterval = null;
+      }
+      if (navSessionTimer) {
+        navSessionTimer.hidden = true;
+        navSessionTimer.textContent = '';
+      }
+      try { sessionStorage.removeItem(SITE_SESSION_KEY); } catch (e) {}
+    }
+
+    function startNavTimer(sb, resetExp) {
+      let exp = null;
+      try {
+        if (resetExp) {
+          exp = Date.now() + SITE_SESSION_TTL;
+          sessionStorage.setItem(SITE_SESSION_KEY, String(exp));
+        } else {
+          const saved = Number(sessionStorage.getItem(SITE_SESSION_KEY) || 0);
+          if (saved > Date.now()) {
+            exp = saved;
+          } else {
+            exp = Date.now() + SITE_SESSION_TTL;
+            sessionStorage.setItem(SITE_SESSION_KEY, String(exp));
+          }
+        }
+      } catch (e) {
+        exp = Date.now() + SITE_SESSION_TTL;
+      }
+      if (siteTimerInterval) clearInterval(siteTimerInterval);
+      function tick() {
+        const rem = exp - Date.now();
+        if (rem <= 0) {
+          stopNavTimer();
+          if (sb) sb.auth.signOut();
+          return;
+        }
+        const mins = Math.floor(rem / 60000);
+        const secs = Math.floor((rem % 60000) / 1000);
+        if (navSessionTimer) {
+          navSessionTimer.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+          navSessionTimer.hidden = false;
+        }
+      }
+      tick();
+      siteTimerInterval = setInterval(tick, 1000);
+    }
+
+    function applyNavAuth(session, sb, resetTimer) {
       const user = session && session.user ? session.user : null;
       window.siteAuthUser = user;
       if (navVaultLink) {
         navVaultLink.hidden = !user;
+      }
+      if (user) {
+        startNavTimer(sb, !!resetTimer);
+      } else {
+        stopNavTimer();
       }
       if (navAuthBtn) {
         navAuthBtn.classList.toggle('is-authed', !!user);
@@ -304,6 +378,7 @@
       modal.hidden = false;
       if (!window.siteAuthUser && emailInput) emailInput.focus();
     }
+    window.openSiteAuthModal = openModal;
 
     function closeModal() {
       if (!modal) return;
@@ -330,10 +405,10 @@
       }
       const sb = window.getSupabase();
       sb.auth.getSession().then(function (res) {
-        applyNavAuth(res && res.data ? res.data.session : null);
+        applyNavAuth(res && res.data ? res.data.session : null, sb, false);
       });
-      sb.auth.onAuthStateChange(function (_event, session) {
-        applyNavAuth(session);
+      sb.auth.onAuthStateChange(function (event, session) {
+        applyNavAuth(session, sb, event === 'SIGNED_IN');
       });
 
       if (form) {
