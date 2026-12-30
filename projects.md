@@ -29,13 +29,6 @@ permalink: /projects/
 {% if proj.summary %}
 <p class="project-card-summary">{{ proj.summary }}</p>
 {% endif %}
-{% if proj.tags and proj.tags.size > 0 %}
-<ul class="badge-list">
-{% for tag in proj.tags %}
-<li class="skill-pill">{{ tag }}</li>
-{% endfor %}
-</ul>
-{% endif %}
 {% if proj.links and proj.links.size > 0 %}
 <div class="project-detail-links">
 {% for link in proj.links %}

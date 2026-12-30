@@ -92,13 +92,6 @@ title: Home
       {% if proj.summary %}
       <p class="info-card-desc">{{ proj.summary }}</p>
       {% endif %}
-      {% if proj.tags and proj.tags.size > 0 %}
-      <ul class="badge-list">
-        {% for tag in proj.tags %}
-        <li class="skill-pill">{{ tag }}</li>
-        {% endfor %}
-      </ul>
-      {% endif %}
     </a>
     {% endfor %}
   </div>
