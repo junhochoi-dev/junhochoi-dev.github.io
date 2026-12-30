@@ -285,20 +285,20 @@
       try { sessionStorage.removeItem(SITE_SESSION_KEY); } catch (e) {}
     }
 
-    function startNavTimer(sb, resetExp) {
+    function startNavTimer(sb, resetExp, isFreshLogin) {
       let exp = null;
       try {
-        if (resetExp) {
+        const saved = Number(sessionStorage.getItem(SITE_SESSION_KEY) || 0);
+        if (!isFreshLogin && saved > 0 && saved <= Date.now()) {
+          stopNavTimer();
+          if (sb) sb.auth.signOut();
+          return;
+        }
+        if (resetExp || isFreshLogin || !(saved > Date.now())) {
           exp = Date.now() + SITE_SESSION_TTL;
           sessionStorage.setItem(SITE_SESSION_KEY, String(exp));
         } else {
-          const saved = Number(sessionStorage.getItem(SITE_SESSION_KEY) || 0);
-          if (saved > Date.now()) {
-            exp = saved;
-          } else {
-            exp = Date.now() + SITE_SESSION_TTL;
-            sessionStorage.setItem(SITE_SESSION_KEY, String(exp));
-          }
+          exp = saved;
         }
       } catch (e) {
         exp = Date.now() + SITE_SESSION_TTL;
@@ -322,14 +322,14 @@
       siteTimerInterval = setInterval(tick, 1000);
     }
 
-    function applyNavAuth(session, sb, resetTimer) {
+    function applyNavAuth(session, sb, resetTimer, isFreshLogin) {
       const user = session && session.user ? session.user : null;
       window.siteAuthUser = user;
       if (navVaultLink) {
         navVaultLink.hidden = !user;
       }
       if (user) {
-        startNavTimer(sb, !!resetTimer);
+        startNavTimer(sb, !!resetTimer, !!isFreshLogin);
       } else {
         stopNavTimer();
       }
@@ -384,10 +384,11 @@
       }
       const sb = window.getSupabase();
       sb.auth.getSession().then(function (res) {
-        applyNavAuth(res && res.data ? res.data.session : null, sb, false);
+        applyNavAuth(res && res.data ? res.data.session : null, sb, true, false);
       });
       sb.auth.onAuthStateChange(function (event, session) {
-        applyNavAuth(session, sb, event === 'SIGNED_IN');
+        const isLogin = event === 'SIGNED_IN';
+        applyNavAuth(session, sb, isLogin, isLogin);
       });
 
       if (form) {
