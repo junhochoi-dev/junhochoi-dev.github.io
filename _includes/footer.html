@@ -21,8 +21,8 @@
     margin-left: 14px;
     padding: 0 9px;
     border-radius: 999px;
-    background: #F2F4F6;
-    color: #6B7684;
+    background: var(--c-bg-fill);
+    color: var(--c-text-sub);
     font-size: 0.76rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -38,23 +38,23 @@
     height: 32px;
     margin-left: 8px;
     padding: 0;
-    border: 1px solid #E5E8EB;
+    border: 1px solid var(--c-line);
     border-radius: 999px;
-    background: #FFFFFF;
-    color: #6B7684;
+    background: var(--c-bg);
+    color: var(--c-text-sub);
     vertical-align: middle;
     cursor: pointer;
     transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
   }
   .nav-auth-btn:hover {
-    border-color: #D1D6DB;
-    background: #F9FAFB;
-    color: #191F28;
+    border-color: var(--c-line-strong);
+    background: var(--c-bg-sub);
+    color: var(--c-text);
   }
   .nav-auth-btn.is-authed {
-    border-color: #3182F6;
-    background: #E8F3FF;
-    color: #3182F6;
+    border-color: var(--c-point);
+    background: var(--c-point-tint);
+    color: var(--c-point);
   }
   .nav-auth-btn.is-authed::after {
     content: "";
@@ -64,8 +64,8 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #3182F6;
-    border: 1.5px solid #FFFFFF;
+    background: var(--c-point);
+    border: 1.5px solid var(--c-bg);
   }
   @media screen and (max-width: 600px) {
     .nav-session-timer,
@@ -88,8 +88,8 @@
     max-width: 400px;
     padding: 1.75rem;
     border-radius: 16px;
-    background: #FFFFFF;
-    border: 1px solid #E5E8EB;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
     box-shadow: 0 20px 48px rgba(25, 31, 40, 0.16);
   }
   .site-auth-head {
@@ -103,14 +103,14 @@
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.08em;
-    color: #3182F6;
+    color: var(--c-point);
     margin-bottom: 0.25rem;
   }
   .site-auth-title {
     margin: 0;
     font-size: 1.25rem;
     font-weight: 800;
-    color: #191F28;
+    color: var(--c-text);
     letter-spacing: -0.02em;
   }
   .site-auth-close {
@@ -118,20 +118,20 @@
     height: 32px;
     border: none;
     border-radius: 8px;
-    background: #F2F4F6;
-    color: #4E5968;
+    background: var(--c-bg-fill);
+    color: var(--c-text-mid);
     font-size: 0.95rem;
     cursor: pointer;
   }
   .site-auth-close:hover {
-    background: #E5E8EB;
-    color: #191F28;
+    background: var(--c-line);
+    color: var(--c-text);
   }
   .site-auth-desc {
     margin: 0 0 1.15rem 0;
     font-size: 0.88rem;
     line-height: 1.6;
-    color: #4E5968;
+    color: var(--c-text-mid);
   }
   .site-auth-form {
     display: flex;
@@ -144,15 +144,15 @@
     gap: 0.35rem;
     font-size: 0.82rem;
     font-weight: 600;
-    color: #4E5968;
+    color: var(--c-text-mid);
   }
   .site-auth-label input {
     height: 44px;
     padding: 0 0.9rem;
-    border: 1px solid #E5E8EB;
+    border: 1px solid var(--c-line);
     border-radius: 10px;
-    background: #F9FAFB;
-    color: #191F28;
+    background: var(--c-bg-sub);
+    color: var(--c-text);
     font-family: inherit;
     font-size: 0.94rem;
     outline: none;
@@ -160,8 +160,8 @@
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
   .site-auth-label input:focus {
-    border-color: #3182F6;
-    background: #FFFFFF;
+    border-color: var(--c-point);
+    background: var(--c-bg);
   }
   .site-auth-error {
     margin: 0;
@@ -174,7 +174,7 @@
     margin-top: 0.25rem;
     border: none;
     border-radius: 10px;
-    background: #3182F6;
+    background: var(--c-point);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 0.95rem;
@@ -183,7 +183,7 @@
     transition: background-color 0.15s ease;
   }
   .site-auth-submit:hover:not(:disabled) {
-    background: #1B64DA;
+    background: var(--c-point-hover);
   }
   .site-auth-submit:disabled {
     opacity: 0.6;
@@ -192,29 +192,29 @@
   .site-auth-user-box {
     padding: 0.9rem 1rem;
     border-radius: 10px;
-    background: #F9FAFB;
-    border: 1px solid #E5E8EB;
+    background: var(--c-bg-sub);
+    border: 1px solid var(--c-line);
     margin-bottom: 1rem;
     font-size: 0.9rem;
-    color: #191F28;
+    color: var(--c-text);
     font-weight: 600;
   }
   .site-auth-logout-btn {
     width: 100%;
     height: 44px;
     padding: 0 1rem;
-    border: 1px solid #E5E8EB;
+    border: 1px solid var(--c-line);
     border-radius: 10px;
-    background: #FFFFFF;
-    color: #4E5968;
+    background: var(--c-bg);
+    color: var(--c-text-mid);
     font-family: inherit;
     font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
   }
   .site-auth-logout-btn:hover {
-    background: #F2F4F6;
-    color: #191F28;
+    background: var(--c-bg-fill);
+    color: var(--c-text);
   }
 </style>
 
@@ -271,12 +271,12 @@
     const logoutBtn = document.getElementById('site-auth-logout-btn');
     const SITE_SESSION_KEY = 'site_auth_session_exp_v1';
     const SITE_SESSION_TTL = 30 * 60 * 1000;
-    let siteTimerInterval = null;
+    let siteTimerRaf = null;
 
     function stopNavTimer() {
-      if (siteTimerInterval) {
-        clearInterval(siteTimerInterval);
-        siteTimerInterval = null;
+      if (siteTimerRaf) {
+        cancelAnimationFrame(siteTimerRaf);
+        siteTimerRaf = null;
       }
       if (navSessionTimer) {
         navSessionTimer.hidden = true;
@@ -303,7 +303,7 @@
       } catch (e) {
         exp = Date.now() + SITE_SESSION_TTL;
       }
-      if (siteTimerInterval) clearInterval(siteTimerInterval);
+      if (siteTimerRaf) cancelAnimationFrame(siteTimerRaf);
       function tick() {
         const rem = exp - Date.now();
         if (rem <= 0) {
@@ -313,13 +313,15 @@
         }
         const mins = Math.floor(rem / 60000);
         const secs = Math.floor((rem % 60000) / 1000);
+        const centis = Math.floor((rem % 1000) / 10);
         if (navSessionTimer) {
-          navSessionTimer.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+          navSessionTimer.textContent =
+            mins + ':' + (secs < 10 ? '0' : '') + secs + '.' + (centis < 10 ? '0' : '') + centis;
           navSessionTimer.hidden = false;
         }
+        siteTimerRaf = requestAnimationFrame(tick);
       }
-      tick();
-      siteTimerInterval = setInterval(tick, 1000);
+      siteTimerRaf = requestAnimationFrame(tick);
     }
 
     function applyNavAuth(session, sb, resetTimer, isFreshLogin) {
@@ -429,6 +431,29 @@
     }
 
     initSiteAuth();
+
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    function syncThemeBtn() {
+      if (!themeBtn) return;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const label = isDark ? '라이트모드 전환' : '다크모드 전환';
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.setAttribute('title', label);
+    }
+    syncThemeBtn();
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('site_theme', 'light'); } catch (e) {}
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          try { localStorage.setItem('site_theme', 'dark'); } catch (e) {}
+        }
+        syncThemeBtn();
+      });
+    }
   })();
 </script>
 <script type="module">
@@ -444,7 +469,7 @@
     const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
     mermaid.initialize({
       startOnLoad: false,
-      theme: 'default',
+      theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default',
       flowchart: { curve: 'basis' }
     });
     await mermaid.run();
