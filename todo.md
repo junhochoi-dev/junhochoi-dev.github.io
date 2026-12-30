@@ -58,9 +58,9 @@ permalink: /todo/
   .todo-admin-card {
     margin-bottom: 1rem;
     padding: 1rem 1.25rem;
-    border: 1px solid #E5E8EB;
+    border: 1px solid var(--c-line);
     border-radius: 14px;
-    background: #FFFFFF;
+    background: var(--c-bg);
   }
   .todo-add-form {
     display: grid;
@@ -71,10 +71,10 @@ permalink: /todo/
   .todo-add-form input {
     height: 40px;
     padding: 0 10px;
-    border: 1px solid #E5E8EB;
+    border: 1px solid var(--c-line);
     border-radius: 8px;
-    background: #F9FAFB;
-    color: #191F28;
+    background: var(--c-bg-sub);
+    color: var(--c-text);
     font-family: inherit;
     font-size: 0.9rem;
     box-sizing: border-box;
@@ -82,14 +82,14 @@ permalink: /todo/
   }
   .todo-add-form select:focus,
   .todo-add-form input:focus {
-    border-color: #3182F6;
-    background: #FFFFFF;
+    border-color: var(--c-point);
+    background: var(--c-bg);
   }
   .todo-add-btn {
     height: 40px;
     border: 0;
     border-radius: 8px;
-    background: #3182F6;
+    background: var(--c-point);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 0.9rem;
@@ -97,12 +97,12 @@ permalink: /todo/
     cursor: pointer;
   }
   .todo-add-btn:hover {
-    background: #1B64DA;
+    background: var(--c-point-hover);
   }
   .todo-admin-hint {
     margin: 0.6rem 0 0 0;
     font-size: 0.8rem;
-    color: #6B7684;
+    color: var(--c-text-sub);
   }
   .todo-status-btn {
     border: 0;
@@ -114,7 +114,7 @@ permalink: /todo/
     margin-left: 8px;
     border: 0;
     background: none;
-    color: #8B95A1;
+    color: var(--c-text-mute);
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
