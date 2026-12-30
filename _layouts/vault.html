@@ -7,44 +7,6 @@ layout: default
 <p class="page-banner-desc">암호화된 비공개 메모 &amp; 자격증 정리 공간</p>
 </div>
 
-<div id="vault-lock" class="vault-lock-wrap" hidden>
-  <div class="vault-card-lock">
-    <div class="vault-lock-icon-wrap">
-      <span class="vault-lock-icon">🔒</span>
-    </div>
-    <div class="vault-lock-eyebrow">PRIVATE VAULT</div>
-    <h2 class="vault-lock-title" id="vault-lock-title">Access Restricted</h2>
-    <p class="vault-lock-desc" id="vault-lock-desc">
-      이 공간은 로그인한 본인만 열람할 수 있습니다.<br>
-      우측 상단 계정 아이콘에서 먼저 로그인해 주세요.
-    </p>
-
-    <div id="vault-login-prompt">
-      <button type="button" id="vault-open-header-login" class="vault-login-cta">로그인하기 →</button>
-    </div>
-
-    <div id="vault-decrypt-step" hidden>
-      <form id="vault-form" class="vault-form">
-        <input
-          type="password"
-          id="vault-password"
-          placeholder="Vault 복호화 키 입력..."
-          autocomplete="current-password"
-          required
-        />
-        <button type="submit" id="vault-submit">Unlock →</button>
-      </form>
-    </div>
-
-    <p id="vault-error" class="vault-error" hidden>비밀번호가 올바르지 않습니다.</p>
-    <div class="vault-lock-footer">
-      <span>SUPABASE AUTH</span>
-      <span>·</span>
-      <span>AES-256-GCM</span>
-    </div>
-  </div>
-</div>
-
 <div id="vault-unlocked" hidden>
   <div class="log-main-tabs vault-main-tabs" id="vault-main-tabs">
     <button type="button" class="log-main-tab active" data-vault-tab="memo">Memo</button>
@@ -62,10 +24,7 @@ layout: default
 
 
 
-<script id="vault-payload" type="text/plain">{{ page.encrypted_payload }}</script>
-
 <style>
-  .vault-lock-wrap[hidden],
   #vault-unlocked[hidden] {
     display: none !important;
   }
@@ -1573,22 +1532,13 @@ layout: default
 
 <script>
 (function () {
-  const SESSION_KEY = 'vault_session_v1';
-  const SESSION_TTL_MS = 30 * 60 * 1000;
   const BASE_URL = '{{ site.baseurl }}';
 
-  const lockBox = document.getElementById('vault-lock');
-  const lockCard = lockBox.querySelector('.vault-card-lock');
   const unlockedBox = document.getElementById('vault-unlocked');
-  const form = document.getElementById('vault-form');
-  const pwInput = document.getElementById('vault-password');
-  const errorEl = document.getElementById('vault-error');
   const breadcrumbEl = document.getElementById('vault-breadcrumb');
   const itemBarEl = document.getElementById('vault-item-bar');
   const mainEl = document.getElementById('vault-main');
   const tabButtons = document.querySelectorAll('#vault-main-tabs .log-main-tab');
-  const payloadB64 = document.getElementById('vault-payload').textContent.trim();
-  const payloadSig = payloadB64.slice(0, 32);
 
   let rootPosts = [];
   let dbNotes = [];
@@ -3315,8 +3265,6 @@ layout: default
     updateTabButtons();
     selectedPostId = null;
     render();
-    pwInput.value = '';
-    lockBox.hidden = true;
     unlockedBox.hidden = false;
   }
 
@@ -3354,74 +3302,22 @@ layout: default
     });
   });
 
-  const loginPromptEl = document.getElementById('vault-login-prompt');
-  const openHeaderLoginBtn = document.getElementById('vault-open-header-login');
-  const decryptStepEl = document.getElementById('vault-decrypt-step');
-  const lockTitleEl = document.getElementById('vault-lock-title');
-  const lockDescEl = document.getElementById('vault-lock-desc');
-
-  function showLoginStep() {
-    if (loginPromptEl) loginPromptEl.hidden = false;
-    if (decryptStepEl) decryptStepEl.hidden = true;
-    if (lockTitleEl) lockTitleEl.textContent = 'Access Restricted';
-    if (lockDescEl) lockDescEl.innerHTML = '이 공간은 로그인한 본인만 열람할 수 있습니다.<br>우측 상단 계정 아이콘에서 먼저 로그인해 주세요.';
-  }
-
-  function showDecryptStep() {
-    if (loginPromptEl) loginPromptEl.hidden = true;
-    if (decryptStepEl) decryptStepEl.hidden = false;
-    if (lockTitleEl) lockTitleEl.textContent = 'Unlock Vault';
-    if (lockDescEl) lockDescEl.innerHTML = '로그인 확인 완료! 기존 암호화 데이터 복호화를 위해<br>Vault 비밀번호를 입력해 주세요.';
-  }
-
-  function shakeLockCard(msg) {
-    errorEl.textContent = msg;
-    errorEl.hidden = false;
-    void lockCard.offsetWidth;
-    lockCard.classList.add('shake');
-  }
-
-  if (openHeaderLoginBtn) {
-    openHeaderLoginBtn.addEventListener('click', function () {
-      if (typeof window.openSiteAuthModal === 'function') {
-        window.openSiteAuthModal();
-      }
-    });
-  }
-
-  async function seedVaultToSupabase(posts, mKey) {
-    if (!window.vaultAuthUser || typeof window.getSupabase !== 'function') return;
+  async function loadVaultFromSupabase(sb) {
     try {
-      const sb = window.getSupabase();
-      const uid = window.vaultAuthUser.id;
-      if (mKey) {
-        await sb.from('vault_config').upsert({ user_id: uid, master_key: mKey, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      const [{ data: cfgRows, error: cfgErr }, { data: itemRows, error: itemErr }] = await Promise.all([
+        sb.from('vault_config').select('master_key').limit(1),
+        sb.from('vault_items').select('data').order('sort_order', { ascending: true })
+      ]);
+      if (cfgErr || itemErr || !itemRows) {
+        return { posts: [], masterKey: null };
       }
-      if (Array.isArray(posts) && posts.length > 0) {
-        const rows = posts.map(function (p, idx) {
-          return { user_id: uid, slug: String(p.id || ('item-' + idx)), sort_order: idx, data: p, updated_at: new Date().toISOString() };
-        });
-        await sb.from('vault_items').upsert(rows, { onConflict: 'user_id,slug' });
-      }
-    } catch (e) {}
-  }
-
-  form.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    errorEl.hidden = true;
-    lockCard.classList.remove('shake');
-    try {
-      const payload = await decryptPayload(pwInput.value);
-      const posts = Array.isArray(payload) ? payload : (payload.posts || []);
-      const mKey = Array.isArray(payload) ? null : (payload.masterKey || null);
-      saveSession(posts, mKey);
-      seedVaultToSupabase(posts, mKey);
-      await openVault(payload, Date.now() + SESSION_TTL_MS);
-    } catch (err) {
-      shakeLockCard('Vault 복호화 비밀번호가 올바르지 않습니다.');
-      pwInput.select();
+      const masterKey = cfgRows && cfgRows[0] ? cfgRows[0].master_key : null;
+      const posts = itemRows.map(function (r) { return r.data; });
+      return { posts: posts, masterKey: masterKey };
+    } catch (e) {
+      return { posts: [], masterKey: null };
     }
-  });
+  }
 
   async function initVaultSession() {
     if (typeof window.getSupabase !== 'function') {
@@ -3435,42 +3331,19 @@ layout: default
 
     if (window.vaultAuthUser) {
       const dbPayload = await loadVaultFromSupabase(sb);
-      if (dbPayload) {
-        await openVault(dbPayload, Date.now() + SESSION_TTL_MS);
-        return;
-      }
-      const existing = loadSession();
-      if (existing) {
-        await openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
-      } else {
-        showDecryptStep();
-        lockBox.hidden = false;
-      }
+      await openVault(dbPayload);
     } else {
-      clearSession();
-      showLoginStep();
-      lockBox.hidden = false;
+      window.location.replace('{{ "/" | relative_url }}');
+      return;
     }
 
     sb.auth.onAuthStateChange(async function (event, nextSession) {
       window.vaultAuthUser = nextSession && nextSession.user ? nextSession.user : null;
       if (event === 'SIGNED_OUT' || !window.vaultAuthUser) {
-        lockVault();
-        showLoginStep();
-        lockBox.hidden = false;
+        window.location.replace('{{ "/" | relative_url }}');
       } else if (event === 'SIGNED_IN' && unlockedBox.hidden) {
         const dbPayload = await loadVaultFromSupabase(sb);
-        if (dbPayload) {
-          await openVault(dbPayload, Date.now() + SESSION_TTL_MS);
-          return;
-        }
-        const existing = loadSession();
-        if (existing) {
-          await openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
-        } else {
-          showDecryptStep();
-          lockBox.hidden = false;
-        }
+        await openVault(dbPayload);
       }
     });
   }
