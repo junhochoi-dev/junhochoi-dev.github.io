@@ -3194,6 +3194,19 @@ layout: default
     errorEl.hidden = true;
   }
 
+  async function loadVaultFromSupabase(sb) {
+    const [{ data: cfgRows, error: cfgErr }, { data: itemRows, error: itemErr }] = await Promise.all([
+      sb.from('vault_config').select('master_key').limit(1),
+      sb.from('vault_items').select('data').order('sort_order', { ascending: true })
+    ]);
+    if (cfgErr || itemErr || !itemRows || itemRows.length === 0) {
+      return null;
+    }
+    const masterKey = cfgRows && cfgRows[0] ? cfgRows[0].master_key : null;
+    const posts = itemRows.map(function (r) { return r.data; });
+    return { posts: posts, masterKey: masterKey };
+  }
+
   async function initSupabaseAuth() {
     if (typeof window.getSupabase !== 'function') {
       setTimeout(initSupabaseAuth, 50);
@@ -3205,11 +3218,16 @@ layout: default
     updateAuthUI(session);
 
     if (session && session.user) {
-      const existing = loadSession();
-      if (existing) {
-        await openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
+      const dbPayload = await loadVaultFromSupabase(sb);
+      if (dbPayload) {
+        await openVault(dbPayload, Date.now() + SESSION_TTL_MS);
       } else {
-        showDecryptStep(session.user.email);
+        const existing = loadSession();
+        if (existing) {
+          await openVault({ posts: existing.posts, masterKey: existing.masterKey }, existing.expiresAt);
+        } else {
+          showDecryptStep(session.user.email);
+        }
       }
     } else {
       clearSession();
@@ -3240,6 +3258,12 @@ layout: default
           return;
         }
         updateAuthUI(signInData.session);
+        const dbPayload = await loadVaultFromSupabase(sb);
+        if (dbPayload) {
+          loginPasswordInput.value = '';
+          await openVault(dbPayload, Date.now() + SESSION_TTL_MS);
+          return;
+        }
         try {
           const payload = await decryptPayload(password);
           const posts = Array.isArray(payload) ? payload : (payload.posts || []);
