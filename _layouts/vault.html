@@ -1500,6 +1500,79 @@ layout: default
   .ledger-del-btn:hover {
     color: #E5484D;
   }
+  .vault-note-add-pill {
+    padding: 0.48rem 0.95rem;
+    border: 1px dashed #3182F6;
+    border-radius: 999px;
+    background: #E8F3FF;
+    color: #3182F6;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .vault-note-add-pill:hover {
+    background: #3182F6;
+    color: #FFFFFF;
+  }
+  .vault-note-actions {
+    display: flex;
+    gap: 0.45rem;
+    margin-left: auto;
+  }
+  .vault-note-action-btn {
+    padding: 0.34rem 0.72rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #4E5968;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .vault-note-action-btn:hover {
+    background: #F2F4F6;
+    color: #191F28;
+  }
+  .vault-note-action-btn.is-danger:hover {
+    border-color: #E5484D;
+    color: #E5484D;
+  }
+  .vault-note-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .vault-note-editor input,
+  .vault-note-editor textarea {
+    width: 100%;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 10px;
+    background: #F9FAFB;
+    color: #191F28;
+    font-family: inherit;
+    font-size: 0.94rem;
+    box-sizing: border-box;
+    outline: none;
+  }
+  .vault-note-editor input:focus,
+  .vault-note-editor textarea:focus {
+    border-color: #3182F6;
+    background: #FFFFFF;
+  }
+  .vault-note-editor textarea {
+    min-height: 240px;
+    line-height: 1.65;
+    resize: vertical;
+  }
+  .vault-note-editor-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
   @media (max-width: 820px) {
     .ledger-summary {
       grid-template-columns: 1fr;
@@ -1546,6 +1619,10 @@ layout: default
   const payloadSig = payloadB64.slice(0, 32);
 
   let rootPosts = [];
+  let dbNotes = [];
+  let editingNoteId = null;
+  let ledgerCache = [];
+  let ledgerDbReady = false;
   let masterKeyB64 = null;
   let masterCryptoKey = null;
   let activeTab = 'memo';
@@ -1606,6 +1683,19 @@ layout: default
     return /jobsearch|job-search|career|이직/.test(key);
   }
 
+  function mapDbNote(n) {
+    return {
+      id: 'db-' + n.id,
+      _dbId: n.id,
+      category: n.tab,
+      title: n.title,
+      date: String(n.updated_at || n.created_at || '').slice(0, 10),
+      tags: Array.isArray(n.tags) ? n.tags : [],
+      content: n.content || '',
+      isDbNote: true
+    };
+  }
+
   function getTabPosts(tab) {
     if (tab === 'cert') {
       return rootPosts.filter(isCertItem);
@@ -1614,14 +1704,16 @@ layout: default
       return rootPosts.filter(isOPIcItem);
     }
     if (tab === 'jobsearch') {
-      return rootPosts.filter(isJobSearchItem);
+      const fromDb = dbNotes.filter(function (n) { return n.tab === 'jobsearch'; }).map(mapDbNote);
+      return fromDb.concat(rootPosts.filter(isJobSearchItem));
     }
     if (tab === 'ledger') {
       return [];
     }
-    return rootPosts.filter(function (node) {
+    const fromDbMemo = dbNotes.filter(function (n) { return n.tab === 'memo'; }).map(mapDbNote);
+    return fromDbMemo.concat(rootPosts.filter(function (node) {
       return !isCertItem(node) && !isOPIcItem(node) && node.category !== 'lifelog' && !isJobSearchItem(node);
-    });
+    }));
   }
 
   function updateTabButtons() {
@@ -1751,6 +1843,10 @@ layout: default
       timerInterval = null;
     }
     rootPosts = [];
+    dbNotes = [];
+    editingNoteId = null;
+    ledgerCache = [];
+    ledgerDbReady = false;
     masterKeyB64 = null;
     masterCryptoKey = null;
     activeTab = 'memo';
@@ -1806,17 +1902,30 @@ layout: default
 
   function renderItemBar(items) {
     itemBarEl.innerHTML = '';
-    if (!items || items.length === 0) {
+    const isNoteTab = (activeTab === 'memo' || activeTab === 'jobsearch');
+    if (isNoteTab && window.vaultAuthUser) {
+      const newBtn = document.createElement('button');
+      newBtn.type = 'button';
+      newBtn.className = 'vault-note-add-pill';
+      newBtn.textContent = '+ 새 작성';
+      newBtn.addEventListener('click', function () {
+        editingNoteId = 'NEW';
+        render();
+      });
+      itemBarEl.appendChild(newBtn);
+    }
+    if ((!items || items.length === 0) && !isNoteTab) {
       itemBarEl.hidden = true;
       return;
     }
     itemBarEl.hidden = false;
-    items.forEach(function (item) {
+    (items || []).forEach(function (item) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'vault-item-pill' + (item.id === selectedPostId ? ' active' : '');
+      btn.className = 'vault-item-pill' + (item.id === selectedPostId && editingNoteId !== 'NEW' ? ' active' : '');
       btn.textContent = item.title;
       btn.addEventListener('click', function () {
+        editingNoteId = null;
         if (item.id === selectedPostId) {
           if (hasExamSets(item) && selectedSetByPost[item.id]) {
             selectedSetByPost[item.id] = null;
@@ -1826,6 +1935,7 @@ layout: default
           return;
         }
         selectedPostId = item.id;
+        selectedByTab[activeTab] = item.id;
         if (hasExamSets(item)) {
           selectedSetByPost[item.id] = null;
         }
@@ -2375,7 +2485,99 @@ layout: default
     container.appendChild(pager);
   }
 
+  function escapeHtmlText(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br>');
+  }
+
+  function renderNoteEditor(noteToEdit) {
+    mainEl.innerHTML = '';
+    const card = document.createElement('section');
+    card.className = 'vault-detail-card';
+
+    const titleEl = document.createElement('h2');
+    titleEl.className = 'vault-card-title';
+    titleEl.textContent = noteToEdit ? '글 수정' : (activeTab === 'jobsearch' ? '새 Job Search 작성' : '새 메모 작성');
+    card.appendChild(titleEl);
+
+    const formEl = document.createElement('form');
+    formEl.className = 'vault-note-editor';
+    const existingTags = noteToEdit && Array.isArray(noteToEdit.tags) ? noteToEdit.tags.join(', ') : '';
+    const existingContent = noteToEdit ? String(noteToEdit.content || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/?p>/gi, '') : '';
+    formEl.innerHTML =
+      '<input type="text" id="vault-note-title-input" placeholder="제목" value="' + (noteToEdit ? String(noteToEdit.title || '').replace(/"/g, '&quot;') : '') + '" required />' +
+      '<input type="text" id="vault-note-tags-input" placeholder="태그 (쉼표로 구분, 예: memo, study)" value="' + existingTags.replace(/"/g, '&quot;') + '" />' +
+      '<textarea id="vault-note-content-input" placeholder="내용을 입력하세요..." required>' + existingContent.replace(/</g, '&lt;') + '</textarea>' +
+      '<div class="vault-note-editor-btns">' +
+        '<button type="button" class="vault-note-action-btn" id="vault-note-cancel">취소</button>' +
+        '<button type="submit" class="ledger-add-btn" style="padding:0 1.25rem;" id="vault-note-save">저장</button>' +
+      '</div>';
+    card.appendChild(formEl);
+    mainEl.appendChild(card);
+
+    formEl.querySelector('#vault-note-cancel').addEventListener('click', function () {
+      editingNoteId = null;
+      render();
+    });
+
+    formEl.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (typeof window.getSupabase !== 'function') return;
+      const sb = window.getSupabase();
+      const titleVal = formEl.querySelector('#vault-note-title-input').value.trim();
+      const tagsRaw = formEl.querySelector('#vault-note-tags-input').value;
+      const contentRaw = formEl.querySelector('#vault-note-content-input').value;
+      if (!titleVal) return;
+      const tagsArr = tagsRaw.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+      const htmlContent = '<p>' + escapeHtmlText(contentRaw) + '</p>';
+
+      const saveBtn = formEl.querySelector('#vault-note-save');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '저장 중...';
+      try {
+        if (noteToEdit && noteToEdit._dbId) {
+          const { data, error } = await sb
+            .from('vault_notes')
+            .update({ title: titleVal, tags: tagsArr, content: htmlContent, updated_at: new Date().toISOString() })
+            .eq('id', noteToEdit._dbId)
+            .select()
+            .single();
+          if (error) throw error;
+          dbNotes = dbNotes.map(function (n) { return n.id === data.id ? data : n; });
+          selectedPostId = 'db-' + data.id;
+        } else {
+          const { data, error } = await sb
+            .from('vault_notes')
+            .insert({ tab: activeTab, title: titleVal, tags: tagsArr, content: htmlContent })
+            .select()
+            .single();
+          if (error) throw error;
+          dbNotes.unshift(data);
+          selectedPostId = 'db-' + data.id;
+          selectedByTab[activeTab] = selectedPostId;
+        }
+        editingNoteId = null;
+        render();
+      } catch (err) {
+        alert('저장 실패 (vault_notes 테이블이 생성되어 있는지 확인해 주세요): ' + err.message);
+        saveBtn.disabled = false;
+        saveBtn.textContent = '저장';
+      }
+    });
+  }
+
   function renderMain(post) {
+    if (editingNoteId === 'NEW') {
+      renderNoteEditor(null);
+      return;
+    }
+    if (post && editingNoteId && post.id === editingNoteId) {
+      renderNoteEditor(post);
+      return;
+    }
     mainEl.innerHTML = '';
     if (!post) {
       const empty = document.createElement('div');
@@ -2403,10 +2605,53 @@ layout: default
       titleRow.appendChild(title);
       card.appendChild(titleRow);
     } else {
+      const titleRow = document.createElement('div');
+      titleRow.style.display = 'flex';
+      titleRow.style.alignItems = 'center';
+      titleRow.style.gap = '0.75rem';
+      titleRow.style.flexWrap = 'wrap';
+
       const title = document.createElement('h2');
       title.className = 'vault-card-title';
       title.textContent = post.title;
-      card.appendChild(title);
+      titleRow.appendChild(title);
+
+      if (post.isDbNote && window.vaultAuthUser) {
+        const actions = document.createElement('div');
+        actions.className = 'vault-note-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'vault-note-action-btn';
+        editBtn.textContent = '수정';
+        editBtn.addEventListener('click', function () {
+          editingNoteId = post.id;
+          render();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'vault-note-action-btn is-danger';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', async function () {
+          if (!confirm('이 글을 삭제할까요?')) return;
+          const sb = window.getSupabase();
+          const { error } = await sb.from('vault_notes').delete().eq('id', post._dbId);
+          if (!error) {
+            dbNotes = dbNotes.filter(function (n) { return n.id !== post._dbId; });
+            selectedPostId = null;
+            render();
+          } else {
+            alert('삭제 실패: ' + error.message);
+          }
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        titleRow.appendChild(actions);
+      }
+
+      card.appendChild(titleRow);
     }
 
     const meta = document.createElement('div');
@@ -2759,9 +3004,30 @@ layout: default
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
   }
 
+  async function loadVaultDbData() {
+    if (!window.vaultAuthUser || typeof window.getSupabase !== 'function') return;
+    const sb = window.getSupabase();
+    try {
+      const [ledgerRes, notesRes] = await Promise.all([
+        sb.from('ledger_entries').select('id, type, entry_date, category, memo, amount').order('entry_date', { ascending: false }),
+        sb.from('vault_notes').select('id, tab, title, tags, content, created_at, updated_at').order('updated_at', { ascending: false })
+      ]);
+      if (!ledgerRes.error && Array.isArray(ledgerRes.data)) {
+        ledgerDbReady = true;
+        ledgerCache = ledgerRes.data.map(function (r) {
+          return { id: r.id, type: r.type, date: r.entry_date, category: r.category, memo: r.memo, amount: Number(r.amount) };
+        });
+      }
+      if (!notesRes.error && Array.isArray(notesRes.data)) {
+        dbNotes = notesRes.data;
+      }
+    } catch (e) {}
+  }
+
   function renderLedger() {
     mainEl.innerHTML = '';
-    const entries = loadLedger();
+    const localEntries = loadLedger();
+    const entries = ledgerDbReady ? ledgerCache : localEntries;
     const monthEntries = entries
       .filter(function (it) { return String(it.date || '').slice(0, 7) === ledgerMonth; })
       .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
@@ -2784,6 +3050,9 @@ layout: default
     const ymParts = ledgerMonth.split('-');
     const top = document.createElement('div');
     top.className = 'ledger-top';
+    const migrateBtnHtml = (ledgerDbReady && localEntries.length > 0)
+      ? '<button type="button" class="ledger-io-btn" id="ledger-migrate-local" style="border-color:#3182F6;color:#3182F6;">로컬 내역(' + localEntries.length + ') DB로 가져오기</button>'
+      : '';
     top.innerHTML =
       '<div class="ledger-month-nav">' +
         '<button type="button" class="ledger-month-btn" data-shift="-1" aria-label="이전 달">‹</button>' +
@@ -2791,6 +3060,7 @@ layout: default
         '<button type="button" class="ledger-month-btn" data-shift="1" aria-label="다음 달">›</button>' +
       '</div>' +
       '<div class="ledger-io-btns">' +
+        migrateBtnHtml +
         '<button type="button" class="ledger-io-btn" id="ledger-export">JSON 내보내기</button>' +
         '<label class="ledger-io-btn" style="cursor:pointer;">JSON 가져오기<input type="file" id="ledger-import" accept="application/json" hidden></label>' +
       '</div>';
@@ -2828,22 +3098,36 @@ layout: default
     fillCats();
     typeSel.addEventListener('change', fillCats);
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
       const dateVal = form.querySelector('#ledger-date').value;
       const memoVal = form.querySelector('#ledger-memo').value.trim();
       const amtVal = parseInt(form.querySelector('#ledger-amt').value, 10);
       if (!dateVal || !memoVal || !amtVal || amtVal <= 0) return;
-      const next = loadLedger();
-      next.push({
-        id: 'l-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        type: typeSel.value,
-        date: dateVal,
-        category: catSel.value,
-        memo: memoVal,
-        amount: amtVal
-      });
-      saveLedger(next);
+      if (ledgerDbReady && typeof window.getSupabase === 'function') {
+        const sb = window.getSupabase();
+        const { data, error } = await sb
+          .from('ledger_entries')
+          .insert({ type: typeSel.value, entry_date: dateVal, category: catSel.value, memo: memoVal, amount: amtVal })
+          .select('id, type, entry_date, category, memo, amount')
+          .single();
+        if (error) {
+          alert('저장 실패: ' + error.message);
+          return;
+        }
+        ledgerCache.unshift({ id: data.id, type: data.type, date: data.entry_date, category: data.category, memo: data.memo, amount: Number(data.amount) });
+      } else {
+        const next = loadLedger();
+        next.push({
+          id: 'l-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          type: typeSel.value,
+          date: dateVal,
+          category: catSel.value,
+          memo: memoVal,
+          amount: amtVal
+        });
+        saveLedger(next);
+      }
       ledgerMonth = dateVal.slice(0, 7);
       renderLedger();
     });
@@ -2851,13 +3135,16 @@ layout: default
     // Filters
     const filterRow = document.createElement('div');
     filterRow.className = 'ledger-filter-row';
+    const noteText = ledgerDbReady
+      ? 'Supabase DB에 실시간 저장됩니다'
+      : '이 브라우저(localStorage)에 저장됩니다 · DB 테이블 생성 후 자동 동기화';
     filterRow.innerHTML =
       '<div class="ledger-filters">' +
         '<button type="button" class="ledger-filter-btn ' + (ledgerFilter === 'all' ? 'active' : '') + '" data-lf="all">전체 (' + monthEntries.length + ')</button>' +
         '<button type="button" class="ledger-filter-btn ' + (ledgerFilter === 'expense' ? 'active' : '') + '" data-lf="expense">지출</button>' +
         '<button type="button" class="ledger-filter-btn ' + (ledgerFilter === 'income' ? 'active' : '') + '" data-lf="income">수입</button>' +
       '</div>' +
-      '<span class="ledger-note">이 브라우저(localStorage)에 저장됩니다 · JSON 내보내기로 백업</span>';
+      '<span class="ledger-note">' + noteText + '</span>';
     wrap.appendChild(filterRow);
 
     // Table
@@ -2894,9 +3181,19 @@ layout: default
         delBtn.type = 'button';
         delBtn.className = 'ledger-del-btn';
         delBtn.textContent = '삭제';
-        delBtn.addEventListener('click', function () {
-          const next = loadLedger().filter(function (x) { return x.id !== it.id; });
-          saveLedger(next);
+        delBtn.addEventListener('click', async function () {
+          if (ledgerDbReady && typeof window.getSupabase === 'function') {
+            const sb = window.getSupabase();
+            const { error } = await sb.from('ledger_entries').delete().eq('id', it.id);
+            if (error) {
+              alert('삭제 실패: ' + error.message);
+              return;
+            }
+            ledgerCache = ledgerCache.filter(function (x) { return x.id !== it.id; });
+          } else {
+            const next = loadLedger().filter(function (x) { return x.id !== it.id; });
+            saveLedger(next);
+          }
           renderLedger();
         });
         row.appendChild(dateEl);
@@ -2912,6 +3209,26 @@ layout: default
     mainEl.appendChild(wrap);
 
     // Events
+    const migrateBtn = top.querySelector('#ledger-migrate-local');
+    if (migrateBtn) {
+      migrateBtn.addEventListener('click', async function () {
+        if (!confirm('기존 브라우저에 저장된 ' + localEntries.length + '건의 내역을 Supabase DB로 옮길까요?')) return;
+        const sb = window.getSupabase();
+        const rows = localEntries.map(function (it) {
+          return { type: it.type === 'income' ? 'income' : 'expense', entry_date: it.date, category: it.category || '기타', memo: it.memo || '', amount: Number(it.amount || 0) };
+        }).filter(function (r) { return r.entry_date && r.amount > 0; });
+        const { data, error } = await sb.from('ledger_entries').insert(rows).select('id, type, entry_date, category, memo, amount');
+        if (error) {
+          alert('이관 실패: ' + error.message);
+          return;
+        }
+        (data || []).forEach(function (r) {
+          ledgerCache.unshift({ id: r.id, type: r.type, date: r.entry_date, category: r.category, memo: r.memo, amount: Number(r.amount) });
+        });
+        saveLedger([]);
+        renderLedger();
+      });
+    }
     top.querySelectorAll('.ledger-month-btn').forEach(function (b) {
       b.addEventListener('click', function () {
         ledgerMonth = shiftMonth(ledgerMonth, Number(b.getAttribute('data-shift')));
@@ -2925,7 +3242,8 @@ layout: default
       });
     });
     top.querySelector('#ledger-export').addEventListener('click', function () {
-      const blob = new Blob([JSON.stringify(loadLedger(), null, 2)], { type: 'application/json' });
+      const dataToExport = ledgerDbReady ? ledgerCache : loadLedger();
+      const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2937,11 +3255,24 @@ layout: default
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function () {
+      reader.onload = async function () {
         try {
           const parsed = JSON.parse(String(reader.result || '[]'));
           if (Array.isArray(parsed)) {
-            saveLedger(parsed);
+            if (ledgerDbReady && typeof window.getSupabase === 'function') {
+              const sb = window.getSupabase();
+              const rows = parsed.map(function (it) {
+                return { type: it.type === 'income' ? 'income' : 'expense', entry_date: it.date, category: it.category || '기타', memo: it.memo || '', amount: Number(it.amount || 0) };
+              }).filter(function (r) { return r.entry_date && r.amount > 0; });
+              const { data, error } = await sb.from('ledger_entries').insert(rows).select('id, type, entry_date, category, memo, amount');
+              if (!error && data) {
+                data.forEach(function (r) {
+                  ledgerCache.unshift({ id: r.id, type: r.type, date: r.entry_date, category: r.category, memo: r.memo, amount: Number(r.amount) });
+                });
+              }
+            } else {
+              saveLedger(parsed);
+            }
             renderLedger();
           }
         } catch (err) {
@@ -3025,6 +3356,7 @@ layout: default
       masterKeyB64 = payload.masterKey || null;
       masterCryptoKey = await importMasterKey(masterKeyB64);
     }
+    await loadVaultDbData();
     if (getTabPosts('memo').length === 0 && getTabPosts('cert').length > 0) {
       activeTab = 'cert';
     } else {
