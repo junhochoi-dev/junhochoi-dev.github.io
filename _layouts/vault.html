@@ -41,8 +41,6 @@ layout: default
       <span>SUPABASE AUTH</span>
       <span>·</span>
       <span>AES-256-GCM</span>
-      <span>·</span>
-      <span>30m Session</span>
     </div>
   </div>
 </div>
@@ -57,9 +55,6 @@ layout: default
   </div>
   <div class="vault-toolbar">
     <div id="vault-breadcrumb" class="vault-breadcrumb"></div>
-    <div class="vault-toolbar-actions">
-      <button type="button" id="vault-relock" class="vault-relock-btn">다시 잠그기</button>
-    </div>
   </div>
   <div id="vault-item-bar" class="vault-item-bar"></div>
   <main id="vault-main" class="vault-main"></main>
@@ -308,16 +303,8 @@ layout: default
     padding-bottom: 0.85rem;
     border-bottom: 1px solid #E5E8EB;
   }
-  .vault-toolbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .vault-session-timer {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #6B7684;
-    font-variant-numeric: tabular-nums;
+  .vault-toolbar:has(.vault-breadcrumb:empty) {
+    display: none;
   }
   .vault-breadcrumb {
     display: flex;
@@ -1597,10 +1584,8 @@ layout: default
   const pwInput = document.getElementById('vault-password');
   const errorEl = document.getElementById('vault-error');
   const breadcrumbEl = document.getElementById('vault-breadcrumb');
-  const timerEl = document.getElementById('vault-session-timer');
   const itemBarEl = document.getElementById('vault-item-bar');
   const mainEl = document.getElementById('vault-main');
-  const relockBtn = document.getElementById('vault-relock');
   const tabButtons = document.querySelectorAll('#vault-main-tabs .log-main-tab');
   const payloadB64 = document.getElementById('vault-payload').textContent.trim();
   const payloadSig = payloadB64.slice(0, 32);
@@ -1617,7 +1602,6 @@ layout: default
   let opicStage = 'domains';
   let pickerLayout = 'grid';
   let selectedPostId = null;
-  let timerInterval = null;
   const selectedByTab = {};
   const modeByPost = {};
   const selectedSetByPost = {};
@@ -1825,10 +1809,6 @@ layout: default
 
   function lockVault() {
     clearSession();
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-    }
     rootPosts = [];
     dbNotes = [];
     editingNoteId = null;
@@ -1865,28 +1845,9 @@ layout: default
     breadcrumbEl.innerHTML = '';
     itemBarEl.innerHTML = '';
     mainEl.innerHTML = '';
-    timerEl.textContent = '';
     unlockedBox.hidden = true;
     lockBox.hidden = false;
     pwInput.value = '';
-  }
-
-  function startSessionTimer(expiresAt) {
-    if (timerInterval) clearInterval(timerInterval);
-    function update() {
-      const rem = expiresAt - Date.now();
-      if (rem <= 0) {
-        lockVault();
-        return;
-      }
-      const mins = Math.floor(rem / 60000);
-      const secs = Math.floor((rem % 60000) / 1000);
-      if (timerEl) {
-        timerEl.textContent = '세션 ' + mins + ':' + (secs < 10 ? '0' : '') + secs;
-      }
-    }
-    update();
-    timerInterval = setInterval(update, 1000);
   }
 
   function renderItemBar(items) {
@@ -3354,7 +3315,6 @@ layout: default
     updateTabButtons();
     selectedPostId = null;
     render();
-    startSessionTimer(expiresAt);
     pwInput.value = '';
     lockBox.hidden = true;
     unlockedBox.hidden = false;
@@ -3442,16 +3402,6 @@ layout: default
     } catch (err) {
       shakeLockCard('Vault 복호화 비밀번호가 올바르지 않습니다.');
       pwInput.select();
-    }
-  });
-
-  relockBtn.addEventListener('click', function () {
-    lockVault();
-    if (window.vaultAuthUser) {
-      showDecryptStep();
-      pwInput.focus();
-    } else {
-      showLoginStep();
     }
   });
 
