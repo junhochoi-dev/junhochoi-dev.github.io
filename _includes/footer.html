@@ -6,7 +6,376 @@
     margin: 1.5rem 0;
     overflow-x: auto;
   }
+  #nav-vault-link[hidden],
+  .site-auth-modal[hidden],
+  #site-auth-logout-view[hidden],
+  #site-auth-login-view[hidden],
+  #site-auth-error[hidden] {
+    display: none !important;
+  }
+  .nav-auth-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-left: 14px;
+    padding: 0;
+    border: 1px solid #E5E8EB;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #6B7684;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+  .nav-auth-btn:hover {
+    border-color: #D1D6DB;
+    background: #F9FAFB;
+    color: #191F28;
+  }
+  .nav-auth-btn.is-authed {
+    border-color: #3182F6;
+    background: #E8F3FF;
+    color: #3182F6;
+  }
+  .nav-auth-btn.is-authed::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3182F6;
+    border: 1.5px solid #FFFFFF;
+  }
+  @media screen and (max-width: 600px) {
+    .nav-auth-btn {
+      margin: 6px 0 6px 12px;
+    }
+  }
+  .site-auth-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(25, 31, 40, 0.45);
+  }
+  .site-auth-dialog {
+    width: 100%;
+    max-width: 400px;
+    padding: 1.75rem;
+    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E5E8EB;
+    box-shadow: 0 20px 48px rgba(25, 31, 40, 0.16);
+  }
+  .site-auth-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .site-auth-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #3182F6;
+    margin-bottom: 0.25rem;
+  }
+  .site-auth-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #191F28;
+    letter-spacing: -0.02em;
+  }
+  .site-auth-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: #F2F4F6;
+    color: #4E5968;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .site-auth-close:hover {
+    background: #E5E8EB;
+    color: #191F28;
+  }
+  .site-auth-desc {
+    margin: 0 0 1.15rem 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #4E5968;
+  }
+  .site-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .site-auth-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #4E5968;
+  }
+  .site-auth-label input {
+    height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 10px;
+    background: #F9FAFB;
+    color: #191F28;
+    font-family: inherit;
+    font-size: 0.94rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .site-auth-label input:focus {
+    border-color: #3182F6;
+    background: #FFFFFF;
+  }
+  .site-auth-error {
+    margin: 0;
+    color: #E5484D;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .site-auth-submit {
+    height: 46px;
+    margin-top: 0.25rem;
+    border: none;
+    border-radius: 10px;
+    background: #3182F6;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .site-auth-submit:hover:not(:disabled) {
+    background: #1B64DA;
+  }
+  .site-auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .site-auth-user-box {
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    background: #F9FAFB;
+    border: 1px solid #E5E8EB;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #191F28;
+    font-weight: 600;
+  }
+  .site-auth-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .site-auth-link-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    border-radius: 10px;
+    background: #3182F6;
+    color: #FFFFFF !important;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none !important;
+  }
+  .site-auth-link-btn:hover {
+    background: #1B64DA;
+  }
+  .site-auth-logout-btn {
+    height: 42px;
+    padding: 0 1rem;
+    border: 1px solid #E5E8EB;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #4E5968;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .site-auth-logout-btn:hover {
+    background: #F2F4F6;
+    color: #191F28;
+  }
 </style>
+
+<div id="site-auth-modal" class="site-auth-modal" hidden>
+  <div class="site-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="site-auth-title">
+    <div class="site-auth-head">
+      <div>
+        <div class="site-auth-eyebrow">SUPABASE AUTH</div>
+        <h3 id="site-auth-title" class="site-auth-title">계정 로그인</h3>
+      </div>
+      <button type="button" id="site-auth-close" class="site-auth-close" aria-label="닫기">✕</button>
+    </div>
+
+    <div id="site-auth-login-view">
+      <p class="site-auth-desc">로그인하면 상단에 <strong>Vault</strong>가 표시되며 가계부·메모·ToDo를 DB로 관리할 수 있습니다.</p>
+      <form id="site-auth-form" class="site-auth-form">
+        <label class="site-auth-label">
+          <span>이메일</span>
+          <input type="email" id="site-auth-email" placeholder="you@example.com" autocomplete="email" required />
+        </label>
+        <label class="site-auth-label">
+          <span>비밀번호</span>
+          <input type="password" id="site-auth-password" placeholder="비밀번호 입력" autocomplete="current-password" required />
+        </label>
+        <p id="site-auth-error" class="site-auth-error" hidden></p>
+        <button type="submit" id="site-auth-submit" class="site-auth-submit">로그인</button>
+      </form>
+    </div>
+
+    <div id="site-auth-logout-view" hidden>
+      <div class="site-auth-user-box" id="site-auth-user-email"></div>
+      <div class="site-auth-actions">
+        <a href="{{ '/vault/' | relative_url }}" class="site-auth-link-btn">Vault 열기 →</a>
+        <button type="button" id="site-auth-logout-btn" class="site-auth-logout-btn">로그아웃</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="{{ '/assets/js/supabase-client.js' | relative_url }}"></script>
+<script>
+  (function () {
+    const navVaultLink = document.getElementById('nav-vault-link');
+    const navAuthBtn = document.getElementById('nav-auth-btn');
+    const modal = document.getElementById('site-auth-modal');
+    const closeBtn = document.getElementById('site-auth-close');
+    const titleEl = document.getElementById('site-auth-title');
+    const loginView = document.getElementById('site-auth-login-view');
+    const logoutView = document.getElementById('site-auth-logout-view');
+    const userEmailEl = document.getElementById('site-auth-user-email');
+    const form = document.getElementById('site-auth-form');
+    const emailInput = document.getElementById('site-auth-email');
+    const pwInput = document.getElementById('site-auth-password');
+    const errEl = document.getElementById('site-auth-error');
+    const submitBtn = document.getElementById('site-auth-submit');
+    const logoutBtn = document.getElementById('site-auth-logout-btn');
+
+    function applyNavAuth(session) {
+      const user = session && session.user ? session.user : null;
+      window.siteAuthUser = user;
+      if (navVaultLink) {
+        navVaultLink.hidden = !user;
+      }
+      if (navAuthBtn) {
+        navAuthBtn.classList.toggle('is-authed', !!user);
+        navAuthBtn.title = user ? ('로그인됨: ' + (user.email || '')) : '로그인';
+        navAuthBtn.setAttribute('aria-label', user ? '계정 관리' : '로그인');
+      }
+      if (user) {
+        if (titleEl) titleEl.textContent = '계정 정보';
+        if (loginView) loginView.hidden = true;
+        if (logoutView) logoutView.hidden = false;
+        if (userEmailEl) userEmailEl.textContent = '로그인됨: ' + (user.email || '');
+      } else {
+        if (titleEl) titleEl.textContent = '계정 로그인';
+        if (loginView) loginView.hidden = false;
+        if (logoutView) logoutView.hidden = true;
+      }
+      window.dispatchEvent(new CustomEvent('site-auth-change', { detail: { user } }));
+    }
+
+    function openModal() {
+      if (!modal) return;
+      if (errEl) errEl.hidden = true;
+      modal.hidden = false;
+      if (!window.siteAuthUser && emailInput) emailInput.focus();
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.hidden = true;
+      if (pwInput) pwInput.value = '';
+      if (errEl) errEl.hidden = true;
+    }
+
+    if (navAuthBtn) navAuthBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
+    });
+
+    function initSiteAuth() {
+      if (typeof window.getSupabase !== 'function') {
+        setTimeout(initSiteAuth, 50);
+        return;
+      }
+      const sb = window.getSupabase();
+      sb.auth.getSession().then(function (res) {
+        applyNavAuth(res && res.data ? res.data.session : null);
+      });
+      sb.auth.onAuthStateChange(function (_event, session) {
+        applyNavAuth(session);
+      });
+
+      if (form) {
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          errEl.hidden = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = '로그인 중...';
+          try {
+            const { error } = await sb.auth.signInWithPassword({
+              email: emailInput.value.trim(),
+              password: pwInput.value
+            });
+            if (error) {
+              errEl.textContent = error.message === 'Invalid login credentials'
+                ? '이메일 또는 비밀번호가 올바르지 않습니다.'
+                : error.message;
+              errEl.hidden = false;
+            } else {
+              closeModal();
+            }
+          } catch (err) {
+            errEl.textContent = '로그인 요청 중 오류가 발생했습니다.';
+            errEl.hidden = false;
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '로그인';
+          }
+        });
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async function () {
+          await sb.auth.signOut();
+          closeModal();
+        });
+      }
+    }
+
+    initSiteAuth();
+  })();
+</script>
 <script type="module">
   const mermaidBlocks = document.querySelectorAll('pre > code.language-mermaid');
   if (mermaidBlocks.length > 0) {

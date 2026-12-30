@@ -112,7 +112,7 @@ layout: default
   </div>
 </div>
 
-<script type="module" src="{{ '/assets/js/supabase-client.js' | relative_url }}"></script>
+
 
 <script id="vault-payload" type="text/plain">{{ page.encrypted_payload }}</script>
 
@@ -3234,8 +3234,19 @@ layout: default
       showLoginStep();
     }
 
-    sb.auth.onAuthStateChange(function (_event, nextSession) {
+    sb.auth.onAuthStateChange(async function (event, nextSession) {
       updateAuthUI(nextSession);
+      if (event === 'SIGNED_OUT' || !nextSession || !nextSession.user) {
+        lockVault();
+        showLoginStep();
+      } else if (event === 'SIGNED_IN' && unlockedBox.hidden) {
+        const dbPayload = await loadVaultFromSupabase(sb);
+        if (dbPayload) {
+          await openVault(dbPayload, Date.now() + SESSION_TTL_MS);
+        } else {
+          showDecryptStep(nextSession.user.email);
+        }
+      }
     });
 
     loginForm.addEventListener('submit', async function (e) {
