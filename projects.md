@@ -11,12 +11,6 @@ permalink: /projects/
 
 {% assign sorted_projects = site.projects | sort: "order" %}
 {% if sorted_projects and sorted_projects.size > 0 %}
-<nav class="project-toc" aria-label="프로젝트 바로가기">
-{% for proj in sorted_projects %}
-<a href="#{{ proj.slug }}" class="project-toc-chip">{{ proj.title }}</a>
-{% endfor %}
-</nav>
-
 <div class="project-feed">
 {% for proj in sorted_projects %}
 <article id="{{ proj.slug }}" class="timeline-item project-entry">
