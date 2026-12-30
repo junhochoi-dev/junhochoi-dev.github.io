@@ -198,35 +198,16 @@
     color: #191F28;
     font-weight: 600;
   }
-  .site-auth-actions {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .site-auth-link-btn {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 42px;
-    border-radius: 10px;
-    background: #3182F6;
-    color: #FFFFFF !important;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-decoration: none !important;
-  }
-  .site-auth-link-btn:hover {
-    background: #1B64DA;
-  }
   .site-auth-logout-btn {
-    height: 42px;
+    width: 100%;
+    height: 44px;
     padding: 0 1rem;
     border: 1px solid #E5E8EB;
     border-radius: 10px;
     background: #FFFFFF;
     color: #4E5968;
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -264,10 +245,7 @@
 
     <div id="site-auth-logout-view" hidden>
       <div class="site-auth-user-box" id="site-auth-user-email"></div>
-      <div class="site-auth-actions">
-        <a href="{{ '/vault/' | relative_url }}" class="site-auth-link-btn">Vault 열기 →</a>
-        <button type="button" id="site-auth-logout-btn" class="site-auth-logout-btn">로그아웃</button>
-      </div>
+      <button type="button" id="site-auth-logout-btn" class="site-auth-logout-btn">로그아웃</button>
     </div>
   </div>
 </div>
