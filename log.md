@@ -21,7 +21,12 @@ permalink: /log/
 {% for log in site.data.lifelog %}
 <div class="timeline-item">
 <div class="timeline-header timeline-header-date-first">
+<div class="timeline-meta">
 <span class="timeline-date">{{ log.date }}</span>
+{% if log.type %}
+<span class="tl-type {% if log.type == '경력' %}tl-type-career{% endif %}">{{ log.type }}</span>
+{% endif %}
+</div>
 <h2 class="timeline-role">{{ log.title }}</h2>
 </div>
 {% if log.sections %}
