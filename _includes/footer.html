@@ -7,27 +7,11 @@
     overflow-x: auto;
   }
   #nav-vault-link[hidden],
-  #nav-session-timer[hidden],
   .site-auth-modal[hidden],
   #site-auth-logout-view[hidden],
   #site-auth-login-view[hidden],
   #site-auth-error[hidden] {
     display: none !important;
-  }
-  .nav-session-timer {
-    display: inline-flex;
-    align-items: center;
-    height: 26px;
-    margin-left: 14px;
-    padding: 0 9px;
-    border-radius: 999px;
-    background: var(--c-bg-fill);
-    color: var(--c-text-sub);
-    font-size: 0.76rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    vertical-align: middle;
-    white-space: nowrap;
   }
   .nav-auth-btn {
     position: relative;
@@ -36,7 +20,7 @@
     justify-content: center;
     width: 32px;
     height: 32px;
-    margin-left: 8px;
+    margin-left: 14px;
     padding: 0;
     border: 1px solid var(--c-line);
     border-radius: 999px;
@@ -56,19 +40,7 @@
     background: var(--c-point-tint);
     color: var(--c-point);
   }
-  .nav-auth-btn.is-authed::after {
-    content: "";
-    position: absolute;
-    top: -1px;
-    right: -1px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--c-point);
-    border: 1.5px solid var(--c-bg);
-  }
   @media screen and (max-width: 600px) {
-    .nav-session-timer,
     .nav-auth-btn {
       margin: 6px 0 6px 12px;
     }
@@ -255,7 +227,6 @@
 <script>
   (function () {
     const navVaultLink = document.getElementById('nav-vault-link');
-    const navSessionTimer = document.getElementById('nav-session-timer');
     const navAuthBtn = document.getElementById('nav-auth-btn');
     const modal = document.getElementById('site-auth-modal');
     const closeBtn = document.getElementById('site-auth-close');
@@ -270,27 +241,23 @@
     const submitBtn = document.getElementById('site-auth-submit');
     const logoutBtn = document.getElementById('site-auth-logout-btn');
     const SITE_SESSION_KEY = 'site_auth_session_exp_v1';
-    const SITE_SESSION_TTL = 30 * 60 * 1000;
-    let siteTimerInterval = null;
+    const SITE_SESSION_TTL = 60 * 60 * 1000;
+    let siteExpireTimeout = null;
 
-    function stopNavTimer() {
-      if (siteTimerInterval) {
-        clearInterval(siteTimerInterval);
-        siteTimerInterval = null;
-      }
-      if (navSessionTimer) {
-        navSessionTimer.hidden = true;
-        navSessionTimer.textContent = '';
+    function stopNavSession() {
+      if (siteExpireTimeout) {
+        clearTimeout(siteExpireTimeout);
+        siteExpireTimeout = null;
       }
       try { sessionStorage.removeItem(SITE_SESSION_KEY); } catch (e) {}
     }
 
-    function startNavTimer(sb, resetExp, isFreshLogin) {
+    function scheduleNavSession(sb, resetExp, isFreshLogin) {
       let exp = null;
       try {
         const saved = Number(sessionStorage.getItem(SITE_SESSION_KEY) || 0);
         if (!isFreshLogin && saved > 0 && saved <= Date.now()) {
-          stopNavTimer();
+          stopNavSession();
           if (sb) sb.auth.signOut();
           return;
         }
@@ -303,23 +270,17 @@
       } catch (e) {
         exp = Date.now() + SITE_SESSION_TTL;
       }
-      if (siteTimerInterval) clearInterval(siteTimerInterval);
-      function tick() {
-        const rem = exp - Date.now();
-        if (rem <= 0) {
-          stopNavTimer();
-          if (sb) sb.auth.signOut();
-          return;
-        }
-        const mins = Math.floor(rem / 60000);
-        const secs = Math.floor((rem % 60000) / 1000);
-        if (navSessionTimer) {
-          navSessionTimer.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
-          navSessionTimer.hidden = false;
-        }
+      if (siteExpireTimeout) clearTimeout(siteExpireTimeout);
+      const rem = exp - Date.now();
+      if (rem <= 0) {
+        stopNavSession();
+        if (sb) sb.auth.signOut();
+        return;
       }
-      tick();
-      siteTimerInterval = setInterval(tick, 1000);
+      siteExpireTimeout = setTimeout(function () {
+        stopNavSession();
+        if (sb) sb.auth.signOut();
+      }, rem);
     }
 
     function applyNavAuth(session, sb, resetTimer, isFreshLogin) {
@@ -329,9 +290,9 @@
         navVaultLink.hidden = !user;
       }
       if (user) {
-        startNavTimer(sb, !!resetTimer, !!isFreshLogin);
+        scheduleNavSession(sb, !!resetTimer, !!isFreshLogin);
       } else {
-        stopNavTimer();
+        stopNavSession();
       }
       if (navAuthBtn) {
         navAuthBtn.classList.toggle('is-authed', !!user);
