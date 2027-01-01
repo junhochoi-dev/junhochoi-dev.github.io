@@ -1467,10 +1467,37 @@ layout: default
     justify-content: flex-end;
     gap: 0.5rem;
   }
+  .vault-job-editor-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+  .vault-job-section {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    background: var(--c-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .vault-job-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .vault-job-section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--c-text-mute);
+    letter-spacing: 0.02em;
+  }
   .vault-job-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
+    gap: 0.8rem;
   }
   .vault-job-field {
     display: flex;
@@ -1484,21 +1511,57 @@ layout: default
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--c-text-mid);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+  .vault-job-label-hint {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--c-text-mute);
+  }
+  .vault-job-inline-input {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .vault-job-inline-input input {
+    flex: 1;
+    min-width: 0;
+  }
+  .vault-job-mini-btn {
+    flex-shrink: 0;
+    padding: 0.42rem 0.68rem;
+    border: 1px solid var(--c-line);
+    border-radius: 8px;
+    background: var(--c-bg-sub);
+    color: var(--c-text-mid);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .vault-job-mini-btn:hover {
+    border-color: var(--c-point);
+    color: var(--c-point);
+    background: var(--c-point-tint);
   }
   .vault-job-status-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.38rem;
-    margin-top: 0.25rem;
+    gap: 0.42rem;
   }
   .vault-job-chip {
-    padding: 0.24rem 0.62rem;
+    padding: 0.38rem 0.78rem;
     border: 1px solid var(--c-line);
     border-radius: 999px;
-    background: var(--c-bg);
+    background: var(--c-bg-sub);
     color: var(--c-text-mid);
     font-family: inherit;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -1512,6 +1575,155 @@ layout: default
     border-color: var(--c-point);
     background: var(--c-point);
     color: #FFFFFF;
+  }
+  .vault-job-status-badge.is-pool {
+    background: #F3F0FF;
+    color: #6D28D9;
+  }
+  [data-theme="dark"] .vault-job-status-badge.is-pool {
+    background: rgba(139, 92, 246, 0.2);
+    color: #C4B5FD;
+  }
+  .vault-job-quick-status {
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.24rem 0.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg);
+    color: var(--c-text);
+    cursor: pointer;
+  }
+  .vault-job-editor-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-top: 0.25rem;
+  }
+  .vault-job-shortcut-hint {
+    font-size: 0.76rem;
+    color: var(--c-text-mute);
+  }
+  .vault-job-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .vault-job-list-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+  }
+  .vault-job-list-count {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--c-text-mute);
+  }
+  .vault-job-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--c-bg);
+  }
+  .vault-job-row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto 16px;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 0.88rem 1rem;
+    border: 0;
+    border-top: 1px solid var(--c-line);
+    background: transparent;
+    color: var(--c-text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+  .vault-job-row:first-child {
+    border-top: 0;
+  }
+  .vault-job-row:hover {
+    background: var(--c-bg-sub);
+  }
+  .vault-job-row-status {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .vault-job-row-status .vault-job-status-badge {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.55rem;
+  }
+  .vault-job-row-main {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .vault-job-row-company {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--c-text);
+    flex-shrink: 0;
+  }
+  .vault-job-row-sep {
+    color: var(--c-text-mute);
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+  .vault-job-row-position {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--c-text-mid);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vault-job-row-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .vault-job-row-date {
+    font-size: 0.8rem;
+    color: var(--c-text-mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .vault-job-row-arrow {
+    color: var(--c-text-mute);
+    font-size: 0.95rem;
+    text-align: right;
+  }
+  .vault-job-back-row {
+    margin-bottom: 0.9rem;
+  }
+  @media (max-width: 640px) {
+    .vault-job-row {
+      grid-template-columns: auto minmax(0, 1fr) 14px;
+      gap: 0.55rem;
+      padding: 0.82rem 0.85rem;
+    }
+    .vault-job-row-right {
+      display: none;
+    }
   }
   .vault-job-summary {
     display: grid;
@@ -1672,6 +1884,7 @@ layout: default
   let activeTab = 'memo';
   let certStage = 'exams';
   let opicStage = 'domains';
+  let jobStage = 'list';
   let pickerLayout = 'grid';
   let selectedPostId = null;
   const selectedByTab = {};
@@ -1923,7 +2136,11 @@ layout: default
 
   function renderItemBar(items) {
     itemBarEl.innerHTML = '';
-    const isNoteTab = (activeTab === 'memo' || activeTab === 'jobsearch');
+    if (activeTab === 'jobsearch') {
+      itemBarEl.hidden = true;
+      return;
+    }
+    const isNoteTab = (activeTab === 'memo');
     if (isNoteTab && window.vaultAuthUser) {
       const newBtn = document.createElement('button');
       newBtn.type = 'button';
@@ -2484,9 +2701,24 @@ layout: default
     return '<!--JOB_META:' + safeJson + '-->' + memoHtml;
   }
 
+  const JOB_STATUS_PRESETS = [
+    '관심/준비중',
+    '인재Pool 등록',
+    '서류제출',
+    '서류합격',
+    '서류탈락',
+    '과제/코테',
+    '1차면접',
+    '2차면접',
+    '최종합격',
+    '불합격',
+    '지원포기'
+  ];
+
   function getJobStatusTone(status) {
     const s = String(status || '').trim();
     if (!s) return 'is-neutral';
+    if (/인재\s*pool|인재풀|pool/i.test(s)) return 'is-pool';
     if (/최종합격|합격|오퍼|offer/i.test(s)) return 'is-pass';
     if (/탈락|불합격|포기|거절|마감/i.test(s)) return 'is-fail';
     if (/준비|관심|보류/i.test(s)) return 'is-neutral';
@@ -2509,6 +2741,7 @@ layout: default
     const u = String(url || '').trim();
     if (!u) return '';
     if (/^https?:\/\//i.test(u)) return u;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(u)) return 'https://' + u;
     return '';
   }
 
@@ -2518,6 +2751,126 @@ layout: default
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/\n/g, '<br>');
+  }
+
+  function renderJobSearchList(items) {
+    mainEl.innerHTML = '';
+    const card = document.createElement('section');
+    card.className = 'vault-detail-card';
+
+    const head = document.createElement('div');
+    head.className = 'vault-job-list-head';
+
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'vault-job-list-title-wrap';
+    const titleEl = document.createElement('h2');
+    titleEl.className = 'vault-card-title';
+    titleEl.style.margin = '0';
+    titleEl.textContent = 'Job Search';
+    titleWrap.appendChild(titleEl);
+
+    const countEl = document.createElement('span');
+    countEl.className = 'vault-job-list-count';
+    countEl.textContent = (items ? items.length : 0) + '건';
+    titleWrap.appendChild(countEl);
+    head.appendChild(titleWrap);
+
+    if (window.vaultAuthUser) {
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'vault-note-add-pill';
+      addBtn.textContent = '+ 새 공고 추가';
+      addBtn.addEventListener('click', function () {
+        editingNoteId = 'NEW';
+        jobStage = 'detail';
+        render();
+      });
+      head.appendChild(addBtn);
+    }
+    card.appendChild(head);
+
+    if (!items || items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'vault-empty-state';
+      empty.textContent = '등록된 Job Search 공고가 없습니다. 우측 상단에서 새로 추가해 보세요.';
+      card.appendChild(empty);
+      mainEl.appendChild(card);
+      return;
+    }
+
+    const listEl = document.createElement('div');
+    listEl.className = 'vault-job-list';
+
+    items.forEach(function (item) {
+      const meta = parseJobMeta(item.content);
+      const statusText = (meta && meta.status) ? meta.status : '미지정';
+      const companyText = (meta && meta.company) ? meta.company : (item.title || '제목 없음');
+      const positionText = (meta && meta.position) ? meta.position : '';
+      const deadlineText = (meta && meta.deadline) ? meta.deadline : '';
+      const dday = getDeadlineDDay(deadlineText);
+
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'vault-job-row';
+
+      const statusWrap = document.createElement('div');
+      statusWrap.className = 'vault-job-row-status';
+      const badge = document.createElement('span');
+      badge.className = 'vault-job-status-badge ' + getJobStatusTone(statusText);
+      badge.textContent = statusText;
+      statusWrap.appendChild(badge);
+      row.appendChild(statusWrap);
+
+      const mainWrap = document.createElement('div');
+      mainWrap.className = 'vault-job-row-main';
+      const compSpan = document.createElement('span');
+      compSpan.className = 'vault-job-row-company';
+      compSpan.textContent = companyText;
+      mainWrap.appendChild(compSpan);
+      if (positionText) {
+        const sepSpan = document.createElement('span');
+        sepSpan.className = 'vault-job-row-sep';
+        sepSpan.textContent = '·';
+        mainWrap.appendChild(sepSpan);
+        const posSpan = document.createElement('span');
+        posSpan.className = 'vault-job-row-position';
+        posSpan.textContent = positionText;
+        mainWrap.appendChild(posSpan);
+      }
+      row.appendChild(mainWrap);
+
+      const rightWrap = document.createElement('div');
+      rightWrap.className = 'vault-job-row-right';
+      if (dday) {
+        const dSpan = document.createElement('span');
+        dSpan.className = 'vault-job-dday' + (dday.expired ? ' is-expired' : '');
+        dSpan.textContent = dday.label;
+        rightWrap.appendChild(dSpan);
+      }
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'vault-job-row-date';
+      dateSpan.textContent = deadlineText || '상시';
+      rightWrap.appendChild(dateSpan);
+      row.appendChild(rightWrap);
+
+      const arrow = document.createElement('span');
+      arrow.className = 'vault-job-row-arrow';
+      arrow.textContent = '›';
+      row.appendChild(arrow);
+
+      row.addEventListener('click', function () {
+        editingNoteId = null;
+        selectedPostId = item.id;
+        selectedByTab.jobsearch = item.id;
+        jobStage = 'detail';
+        render();
+      });
+
+      listEl.appendChild(row);
+    });
+
+    card.appendChild(listEl);
+    mainEl.appendChild(card);
   }
 
   function renderNoteEditor(noteToEdit) {
@@ -2550,53 +2903,88 @@ layout: default
       const existingTags = noteToEdit && Array.isArray(noteToEdit.tags)
         ? noteToEdit.tags.filter(function (t) { return t !== initStatus; }).join(', ')
         : '';
-      const statusPresets = ['관심/준비중', '서류제출', '서류합격', '서류탈락', '과제/코테', '1차면접', '2차면접', '최종합격', '불합격', '지원포기'];
+      const statusPresets = JOB_STATUS_PRESETS;
+      const isCustomStatus = initStatus && statusPresets.indexOf(initStatus) === -1;
 
       formEl.innerHTML =
-        '<div class="vault-job-form-grid">' +
-          '<div class="vault-job-field">' +
-            '<label class="vault-job-label" for="vault-job-company">회사명 *</label>' +
-            '<input type="text" id="vault-job-company" placeholder="예: 토스, 네이버클라우드" value="' + escapeHtmlAttr(initCompany) + '" required />' +
+        '<div class="vault-job-editor-sections">' +
+          '<div class="vault-job-section">' +
+            '<div class="vault-job-section-title">기본 정보</div>' +
+            '<div class="vault-job-form-grid">' +
+              '<div class="vault-job-field">' +
+                '<label class="vault-job-label" for="vault-job-company">회사명 *</label>' +
+                '<input type="text" id="vault-job-company" placeholder="예: 토스, 네이버클라우드" value="' + escapeHtmlAttr(initCompany) + '" required autofocus />' +
+              '</div>' +
+              '<div class="vault-job-field">' +
+                '<label class="vault-job-label" for="vault-job-position">포지션 / 공고명 <span class="vault-job-label-hint">선택</span></label>' +
+                '<input type="text" id="vault-job-position" placeholder="예: SRE / Cloud Platform Engineer" value="' + escapeHtmlAttr(initPosition) + '" />' +
+              '</div>' +
+            '</div>' +
           '</div>' +
-          '<div class="vault-job-field">' +
-            '<label class="vault-job-label" for="vault-job-position">포지션 / 공고명</label>' +
-            '<input type="text" id="vault-job-position" placeholder="예: SRE / Cloud Platform Engineer" value="' + escapeHtmlAttr(initPosition) + '" />' +
-          '</div>' +
-          '<div class="vault-job-field">' +
-            '<label class="vault-job-label" for="vault-job-deadline">마감기한 (비워두면 상시/미정)</label>' +
-            '<input type="date" id="vault-job-deadline" value="' + escapeHtmlAttr(initDeadline) + '" />' +
-          '</div>' +
-          '<div class="vault-job-field">' +
-            '<label class="vault-job-label" for="vault-job-jd-url">잡 디스크립션 (JD) 링크</label>' +
-            '<input type="url" id="vault-job-jd-url" placeholder="https://..." value="' + escapeHtmlAttr(initJdUrl) + '" />' +
-          '</div>' +
-          '<div class="vault-job-field is-full">' +
-            '<label class="vault-job-label" for="vault-job-status">진행 상태 (Status · 직접 입력 또는 선택)</label>' +
-            '<input type="text" id="vault-job-status" placeholder="예: 서류제출, 서류탈락, 1차면접..." value="' + escapeHtmlAttr(initStatus) + '" />' +
+
+          '<div class="vault-job-section">' +
+            '<div class="vault-job-section-head">' +
+              '<span class="vault-job-section-title">진행 상태</span>' +
+              '<button type="button" class="vault-job-mini-btn" id="vault-job-toggle-custom-status">' + (isCustomStatus ? '직접 입력 닫기' : '+ 직접 입력') + '</button>' +
+            '</div>' +
             '<div class="vault-job-status-chips" id="vault-job-status-chips">' +
               statusPresets.map(function (st) {
                 return '<button type="button" class="vault-job-chip' + (st === initStatus ? ' active' : '') + '" data-status="' + escapeHtmlAttr(st) + '">' + st + '</button>';
               }).join('') +
             '</div>' +
+            '<div class="vault-job-field" id="vault-job-custom-status-wrap"' + (isCustomStatus ? '' : ' hidden') + '>' +
+              '<input type="text" id="vault-job-status" placeholder="직접 입력 (예: 커피챗 예정, 레퍼런스 체크)" value="' + escapeHtmlAttr(initStatus) + '" />' +
+            '</div>' +
           '</div>' +
-          '<div class="vault-job-field is-full">' +
-            '<label class="vault-job-label" for="vault-note-tags-input">추가 태그 (쉼표로 구분)</label>' +
-            '<input type="text" id="vault-note-tags-input" placeholder="예: 대기업, 플랫폼팀, 원격근무" value="' + escapeHtmlAttr(existingTags) + '" />' +
+
+          '<div class="vault-job-section">' +
+            '<div class="vault-job-section-title">일정 · 공고 링크</div>' +
+            '<div class="vault-job-form-grid">' +
+              '<div class="vault-job-field">' +
+                '<label class="vault-job-label" for="vault-job-deadline">마감기한 <span class="vault-job-label-hint">비우면 상시/미정</span></label>' +
+                '<div class="vault-job-inline-input">' +
+                  '<input type="date" id="vault-job-deadline" value="' + escapeHtmlAttr(initDeadline) + '" />' +
+                  '<button type="button" class="vault-job-mini-btn" id="vault-job-clear-deadline">비우기</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="vault-job-field">' +
+                '<label class="vault-job-label" for="vault-job-jd-url">JD 링크 <span class="vault-job-label-hint">https:// 자동 보정</span></label>' +
+                '<input type="text" inputmode="url" id="vault-job-jd-url" placeholder="https://... 또는 도메인 붙여넣기" value="' + escapeHtmlAttr(initJdUrl) + '" />' +
+              '</div>' +
+            '</div>' +
           '</div>' +
-          '<div class="vault-job-field is-full">' +
-            '<label class="vault-job-label" for="vault-note-content-input">메모 / 상세 내용</label>' +
-            '<textarea id="vault-note-content-input" placeholder="주요 자격요건, 지원 동기, 면접 질문, 처우 메모 등...">' + String(initMemo || '').replace(/</g, '&lt;') + '</textarea>' +
+
+          '<div class="vault-job-section">' +
+            '<div class="vault-job-section-head">' +
+              '<span class="vault-job-section-title">메모 · 태그</span>' +
+              '<button type="button" class="vault-job-mini-btn" id="vault-job-insert-template">템플릿 넣기</button>' +
+            '</div>' +
+            '<div class="vault-job-field">' +
+              '<textarea id="vault-note-content-input" placeholder="주요 자격요건, 지원 동기, 면접 질문, 처우 메모 등...">' + String(initMemo || '').replace(/</g, '&lt;') + '</textarea>' +
+            '</div>' +
+            '<div class="vault-job-field">' +
+              '<label class="vault-job-label" for="vault-note-tags-input">추가 태그 <span class="vault-job-label-hint">선택 · 쉼표로 구분</span></label>' +
+              '<input type="text" id="vault-note-tags-input" placeholder="예: 대기업, 플랫폼팀, 원격근무" value="' + escapeHtmlAttr(existingTags) + '" />' +
+            '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="vault-note-editor-btns">' +
-          '<button type="button" class="vault-note-action-btn" id="vault-note-cancel">취소</button>' +
-          '<button type="submit" class="ledger-add-btn" style="padding:0 1.25rem;" id="vault-note-save">저장</button>' +
+        '<div class="vault-job-editor-footer">' +
+          '<span class="vault-job-shortcut-hint">Ctrl/⌘ + Enter 로 빠른 저장</span>' +
+          '<div class="vault-note-editor-btns">' +
+            '<button type="button" class="vault-note-action-btn" id="vault-note-cancel">취소</button>' +
+            '<button type="submit" class="ledger-add-btn" style="padding:0 1.35rem;" id="vault-note-save">저장</button>' +
+          '</div>' +
         '</div>';
       card.appendChild(formEl);
       mainEl.appendChild(card);
 
       const statusInput = formEl.querySelector('#vault-job-status');
+      const customWrap = formEl.querySelector('#vault-job-custom-status-wrap');
+      const toggleCustomBtn = formEl.querySelector('#vault-job-toggle-custom-status');
       const chipsWrap = formEl.querySelector('#vault-job-status-chips');
+      const deadlineInput = formEl.querySelector('#vault-job-deadline');
+      const memoInput = formEl.querySelector('#vault-note-content-input');
+
       function syncChipActive() {
         const curVal = statusInput.value.trim();
         chipsWrap.querySelectorAll('.vault-job-chip').forEach(function (chip) {
@@ -2610,9 +2998,37 @@ layout: default
         syncChipActive();
       });
       statusInput.addEventListener('input', syncChipActive);
+      toggleCustomBtn.addEventListener('click', function () {
+        const nextHidden = !customWrap.hidden;
+        customWrap.hidden = nextHidden;
+        toggleCustomBtn.textContent = nextHidden ? '+ 직접 입력' : '직접 입력 닫기';
+        if (!nextHidden) statusInput.focus();
+      });
+      formEl.querySelector('#vault-job-clear-deadline').addEventListener('click', function () {
+        deadlineInput.value = '';
+      });
+      formEl.querySelector('#vault-job-insert-template').addEventListener('click', function () {
+        const tpl = '[주요 업무 / 자격요건]\n- \n\n[지원 동기 / 내 강점]\n- \n\n[면접 / 진행 메모]\n- \n\n[처우 / 기타]\n- ';
+        if (!memoInput.value.trim()) {
+          memoInput.value = tpl;
+        } else {
+          memoInput.value = memoInput.value.replace(/\s*$/, '') + '\n\n' + tpl;
+        }
+        memoInput.focus();
+      });
+      formEl.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          formEl.requestSubmit();
+        }
+      });
 
       formEl.querySelector('#vault-note-cancel').addEventListener('click', function () {
+        const wasNew = (editingNoteId === 'NEW');
         editingNoteId = null;
+        if (wasNew && !selectedPostId) {
+          jobStage = 'list';
+        }
         render();
       });
 
@@ -2623,11 +3039,12 @@ layout: default
         const companyVal = formEl.querySelector('#vault-job-company').value.trim();
         if (!companyVal) return;
         const positionVal = formEl.querySelector('#vault-job-position').value.trim();
-        const deadlineVal = formEl.querySelector('#vault-job-deadline').value.trim();
+        const deadlineVal = deadlineInput.value.trim();
         const statusVal = statusInput.value.trim() || '관심/준비중';
-        const jdUrlVal = formEl.querySelector('#vault-job-jd-url').value.trim();
+        const rawJdUrl = formEl.querySelector('#vault-job-jd-url').value.trim();
+        const jdUrlVal = sanitizeExternalUrl(rawJdUrl) || rawJdUrl;
         const tagsRaw = formEl.querySelector('#vault-note-tags-input').value;
-        const memoVal = formEl.querySelector('#vault-note-content-input').value;
+        const memoVal = memoInput.value;
 
         const titleVal = positionVal ? (companyVal + ' · ' + positionVal) : companyVal;
         const extraTags = tagsRaw.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
@@ -2667,6 +3084,7 @@ layout: default
             selectedByTab[activeTab] = selectedPostId;
           }
           editingNoteId = null;
+          jobStage = 'detail';
           render();
         } catch (err) {
           alert('저장 실패 (vault_notes 테이블이 생성되어 있는지 확인해 주세요): ' + err.message);
@@ -2784,6 +3202,23 @@ layout: default
       titleRow.style.gap = '0.75rem';
       titleRow.style.flexWrap = 'wrap';
 
+      if (activeTab === 'jobsearch') {
+        const backRow = document.createElement('div');
+        backRow.className = 'vault-job-back-row';
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'vault-dump-back-btn';
+        backBtn.textContent = '← 목록으로';
+        backBtn.addEventListener('click', function () {
+          editingNoteId = null;
+          selectedPostId = null;
+          jobStage = 'list';
+          render();
+        });
+        backRow.appendChild(backBtn);
+        card.appendChild(backRow);
+      }
+
       const title = document.createElement('h2');
       title.className = 'vault-card-title';
       title.textContent = post.title;
@@ -2813,6 +3248,9 @@ layout: default
           if (!error) {
             dbNotes = dbNotes.filter(function (n) { return n.id !== post._dbId; });
             selectedPostId = null;
+            if (activeTab === 'jobsearch') {
+              jobStage = 'list';
+            }
             render();
           } else {
             alert('삭제 실패: ' + error.message);
@@ -2940,6 +3378,51 @@ layout: default
           badge.className = 'vault-job-status-badge ' + getJobStatusTone(jobMeta.status);
           badge.textContent = jobMeta.status || '미지정';
           val.appendChild(badge);
+
+          if (post.isDbNote && window.vaultAuthUser) {
+            const quickSelect = document.createElement('select');
+            quickSelect.className = 'vault-job-quick-status';
+            quickSelect.title = '진행 상태 빠른 변경';
+            const opts = JOB_STATUS_PRESETS.slice();
+            if (jobMeta.status && opts.indexOf(jobMeta.status) === -1) {
+              opts.unshift(jobMeta.status);
+            }
+            opts.forEach(function (st) {
+              const opt = document.createElement('option');
+              opt.value = st;
+              opt.textContent = st;
+              if (st === jobMeta.status) opt.selected = true;
+              quickSelect.appendChild(opt);
+            });
+            quickSelect.addEventListener('change', async function () {
+              const nextStatus = quickSelect.value;
+              const prevStatus = jobMeta.status;
+              quickSelect.disabled = true;
+              try {
+                const sb = window.getSupabase();
+                const updatedMeta = Object.assign({}, jobMeta, { status: nextStatus });
+                const extraTags = Array.isArray(post.tags)
+                  ? post.tags.filter(function (t) { return t !== prevStatus && t !== nextStatus; })
+                  : [];
+                const nextTags = [nextStatus].concat(extraTags);
+                const nextContent = buildJobContent(updatedMeta);
+                const { data, error } = await sb
+                  .from('vault_notes')
+                  .update({ tags: nextTags, content: nextContent, updated_at: new Date().toISOString() })
+                  .eq('id', post._dbId)
+                  .select()
+                  .single();
+                if (error) throw error;
+                dbNotes = dbNotes.map(function (n) { return n.id === data.id ? data : n; });
+                render();
+              } catch (err) {
+                alert('상태 변경 실패: ' + err.message);
+                quickSelect.value = prevStatus || opts[0];
+                quickSelect.disabled = false;
+              }
+            });
+            val.appendChild(quickSelect);
+          }
         });
         addMetaItem('마감기한', function (val) {
           const textSpan = document.createElement('span');
@@ -3561,6 +4044,28 @@ layout: default
       return;
     }
 
+    if (activeTab === 'jobsearch') {
+      if (editingNoteId !== 'NEW' && jobStage === 'list') {
+        selectedPostId = null;
+        renderItemBar([]);
+        renderJobSearchList(tabItems);
+        return;
+      }
+      const currentJob = tabItems.find(function (item) {
+        return item.id === selectedPostId;
+      }) || null;
+      if (!currentJob && editingNoteId !== 'NEW') {
+        jobStage = 'list';
+        selectedPostId = null;
+        renderItemBar([]);
+        renderJobSearchList(tabItems);
+        return;
+      }
+      renderItemBar([]);
+      renderMain(currentJob);
+      return;
+    }
+
     let currentItem = tabItems.find(function (item) {
       return item.id === selectedPostId;
     }) || null;
@@ -3614,6 +4119,11 @@ layout: default
           certStage = 'exams';
           selectedPostId = null;
           render();
+        } else if (nextTab === 'jobsearch' && (jobStage !== 'list' || editingNoteId)) {
+          jobStage = 'list';
+          editingNoteId = null;
+          selectedPostId = null;
+          render();
         }
         return;
       }
@@ -3621,11 +4131,15 @@ layout: default
         selectedByTab[activeTab] = selectedPostId;
       }
       activeTab = nextTab;
+      editingNoteId = null;
       if (activeTab === 'opic') {
         opicStage = 'domains';
         selectedPostId = null;
       } else if (activeTab === 'cert') {
         certStage = 'exams';
+        selectedPostId = null;
+      } else if (activeTab === 'jobsearch') {
+        jobStage = 'list';
         selectedPostId = null;
       } else {
         selectedPostId = selectedByTab[activeTab] || null;
