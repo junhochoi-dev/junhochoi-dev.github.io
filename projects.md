@@ -4,11 +4,6 @@ title: Projects
 permalink: /projects/
 ---
 
-<div class="page-banner">
-<h1 class="page-banner-title">Projects</h1>
-<p class="page-banner-desc">주요 업무, 연구 및 개발 프로젝트 아카이브</p>
-</div>
-
 {% assign sorted_projects = site.projects | sort: "order" %}
 {% if sorted_projects and sorted_projects.size > 0 %}
 <div class="project-feed">

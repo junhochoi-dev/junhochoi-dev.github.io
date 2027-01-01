@@ -4,11 +4,6 @@ title: Blog
 permalink: /blog/
 ---
 
-<div class="page-banner">
-<h1 class="page-banner-title">Blog</h1>
-<p class="page-banner-desc">개발 공부, 트러블슈팅, 클라우드 및 AI 엔지니어링 기록</p>
-</div>
-
 <div class="proj-filter-bar" role="tablist" aria-label="블로그 카테고리 필터">
 <button type="button" class="proj-filter-btn is-active" data-cat="all" role="tab" aria-selected="true">전체</button>
 {% for cat in site.categories %}

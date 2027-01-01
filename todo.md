@@ -4,11 +4,6 @@ title: ToDo
 permalink: /todo/
 ---
 
-<div class="page-banner">
-<h1 class="page-banner-title">ToDo</h1>
-<p class="page-banner-desc">진행 중이거나 앞으로 할 작업 목록을 관리합니다.</p>
-</div>
-
 <div id="todo-admin-bar" class="todo-admin-card" hidden>
   <form id="todo-add-form" class="todo-add-form">
     <select id="todo-status" aria-label="상태">

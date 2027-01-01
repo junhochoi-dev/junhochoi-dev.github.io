@@ -6,11 +6,6 @@ permalink: /log/
 
 {% assign r = site.data.running %}
 
-<div class="page-banner">
-<h1 class="page-banner-title">Log</h1>
-<p class="page-banner-desc">라이프 기록과 러닝 기록을 카테고리별로 모아봅니다.</p>
-</div>
-
 <div class="log-main-tabs" id="log-main-tabs">
 <button type="button" class="log-main-tab active" data-tab="life">Life</button>
 <button type="button" class="log-main-tab" data-tab="running">Running</button>

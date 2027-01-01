@@ -4,11 +4,6 @@ title: Toy
 permalink: /toy/
 ---
 
-<div class="page-banner">
-<h1 class="page-banner-title">Toy</h1>
-<p class="page-banner-desc">가볍게 만들어 본 실험 프로젝트와 사이드 작업들</p>
-</div>
-
 {% if site.data.toy and site.data.toy.size > 0 %}
 <div class="two-col-grid">
 {% for item in site.data.toy %}
