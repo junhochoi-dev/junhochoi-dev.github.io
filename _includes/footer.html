@@ -271,12 +271,12 @@
     const logoutBtn = document.getElementById('site-auth-logout-btn');
     const SITE_SESSION_KEY = 'site_auth_session_exp_v1';
     const SITE_SESSION_TTL = 30 * 60 * 1000;
-    let siteTimerRaf = null;
+    let siteTimerInterval = null;
 
     function stopNavTimer() {
-      if (siteTimerRaf) {
-        cancelAnimationFrame(siteTimerRaf);
-        siteTimerRaf = null;
+      if (siteTimerInterval) {
+        clearInterval(siteTimerInterval);
+        siteTimerInterval = null;
       }
       if (navSessionTimer) {
         navSessionTimer.hidden = true;
@@ -303,7 +303,7 @@
       } catch (e) {
         exp = Date.now() + SITE_SESSION_TTL;
       }
-      if (siteTimerRaf) cancelAnimationFrame(siteTimerRaf);
+      if (siteTimerInterval) clearInterval(siteTimerInterval);
       function tick() {
         const rem = exp - Date.now();
         if (rem <= 0) {
@@ -313,15 +313,13 @@
         }
         const mins = Math.floor(rem / 60000);
         const secs = Math.floor((rem % 60000) / 1000);
-        const centis = Math.floor((rem % 1000) / 10);
         if (navSessionTimer) {
-          navSessionTimer.textContent =
-            mins + ':' + (secs < 10 ? '0' : '') + secs + '.' + (centis < 10 ? '0' : '') + centis;
+          navSessionTimer.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
           navSessionTimer.hidden = false;
         }
-        siteTimerRaf = requestAnimationFrame(tick);
       }
-      siteTimerRaf = requestAnimationFrame(tick);
+      tick();
+      siteTimerInterval = setInterval(tick, 1000);
     }
 
     function applyNavAuth(session, sb, resetTimer, isFreshLogin) {
